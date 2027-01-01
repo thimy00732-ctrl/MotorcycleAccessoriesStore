@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(content=~{:: #content}, title='Giỏ hàng bán hàng')}">
+    <head></head>
+    <body>
+        <section id="content">
+            <div class="ui negative message" th:if="${cartError != null}">
+                <span th:text="${cartError}">Thông báo lỗi</span>
+            </div>
+            <div class="ui positive message" th:if="${cartSuccess != null}">
+                <span th:text="${cartSuccess}">Thanh toán thành công</span>
+            </div>
+
+            <h2>Thêm phụ kiện vào giỏ</h2>
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên phụ kiện</th>
+                    <th>Giá bán</th>
+                    <th>Số lượng</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="accessory : ${accessories}">
+                    <td th:text="${accessory.code}">HELMET-001</td>
+                    <td th:text="${accessory.name}">Mũ bảo hiểm</td>
+                    <td th:text="${{accessory.price}}">250.000 ₫</td>
+                    <td>
+                        <form class="ui form" method="post" th:action="@{/cart/items}">
+                            <input type="hidden" name="accessoryCode" th:value="${accessory.code}"/>
+                            <input type="number" name="quantity" value="1" min="1" required style="width:90px"/>
+                            <button class="ui primary small button" type="submit">Thêm vào giỏ</button>
+                        </form>
+                    </td>
+                    <td></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(accessories)}">
+                    <td colspan="5">Không có phụ kiện đang bán để thêm vào giỏ.</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <h2>Giỏ hàng</h2>
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên phụ kiện</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${cartItems}">
+                    <td th:text="${item.product.code}">HELMET-001</td>
+                    <td th:text="${item.productName}">Mũ bảo hiểm</td>
+                    <td th:text="${{item.product.price}}">250.000 ₫</td>
+                    <td>
+                        <form class="ui form" method="post"
+                              th:action="@{/cart/items/{itemId}(itemId=${item.id})}">
+                            <input type="number" name="quantity" th:value="${item.quantity.amount.intValue()}"
+                                   min="1" required style="width:90px"/>
+                            <button class="ui small primary button" type="submit">Cập nhật</button>
+                        </form>
+                    </td>
+                    <td th:text="${{item.price}}">250.000 ₫</td>
+                    <td>
+                        <form class="ui form" method="post"
+                              th:action="@{/cart/items/{itemId}/remove(itemId=${item.id})}" style="display:inline">
+                            <button class="ui small negative button" type="submit">Xóa dòng</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${cartItems.isEmpty()}">
+                    <td colspan="6">Giỏ hàng đang trống.</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th colspan="4">Tổng tiền</th>
+                    <th th:text="${{cartTotal}}">0 ₫</th>
+                    <th></th>
+                </tr>
+                </tfoot>
+            </table>
+            <form class="ui form" method="post" th:action="@{/cart/checkout}" th:if="${!cartItems.isEmpty()}">
+                <div class="field">
+                    <label>Xác nhận khách đã thanh toán bằng</label>
+                    <select name="paymentMethod" class="ui dropdown" required>
+                        <option value="" selected disabled>Chọn hình thức thanh toán</option>
+                        <option th:each="method : ${paymentMethods}"
+                                th:value="${method.name()}"
+                                th:text="${method.displayName}">Tiền mặt</option>
+                    </select>
+                </div>
+                <button class="ui green button" type="submit">Xác nhận thanh toán và hoàn tất đơn</button>
+            </form>
+        </section>
+    </body>
+</html>
