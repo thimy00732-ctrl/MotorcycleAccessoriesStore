@@ -1,5 +1,7 @@
 package phukienxemay.inventory;
 
+import java.util.List;
+
 import org.salespointframework.core.DataInitializer;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -24,6 +26,11 @@ class InitialStockDataInitializer implements DataInitializer {
 	public void initialize() {
 
 		if (!inventory.findImports().isEmpty()) {
+			return;
+		}
+
+		var sampleCodes = List.of("HELMET-001", "GLOVE-001", "LOCK-001", "PHONE-001");
+		if (sampleCodes.stream().anyMatch(code -> accessories.findByCodeIgnoreCase(code).isEmpty())) {
 			return;
 		}
 

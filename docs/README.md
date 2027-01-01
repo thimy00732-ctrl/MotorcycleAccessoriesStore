@@ -17,7 +17,7 @@ Từ thư mục gốc của repository, trên Windows:
 .\mvnw.cmd spring-boot:run
 ```
 
-Mở <http://localhost:8080>. Đăng nhập tại `/login`. Cơ sở dữ liệu mặc định là H2 nhúng; cấu hình lưu dữ liệu dạng file có sẵn dưới dạng chú thích trong `src/main/resources/application.properties` (`jdbc:h2:./db/phukienxemay`). Bỏ chú thích các dòng cấu hình đó nếu cần lưu dữ liệu qua lần chạy; không chia sẻ thông tin tài khoản mẫu trên môi trường thật.
+Mở <http://localhost:8080>. Đăng nhập tại `/login`. Ứng dụng dùng H2 dạng file tại `db/phukienxemay.mv.db` (đường dẫn tương đối từ thư mục chạy). Hibernate/JPA dùng `spring.jpa.hibernate.ddl-auto=update` để tạo các bảng còn thiếu và giữ dữ liệu hiện có; không chạy file SQL tham khảo vào database ứng dụng. Test dùng database H2 trong bộ nhớ riêng, không ghi vào file này. Không chia sẻ thông tin tài khoản mẫu trên môi trường thật.
 
 ## Tài khoản mẫu
 
@@ -26,13 +26,13 @@ Mở <http://localhost:8080>. Đăng nhập tại `/login`. Cơ sở dữ liệu
 | `manager` | `manager123` | Quản lý (`MANAGER`) |
 | `sales` | `sales123` | Nhân viên bán hàng (`SALES_STAFF`) |
 
-Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Tài khoản mẫu được tạo nếu chưa tồn tại; đổi mật khẩu trước khi triển khai hoặc dùng dữ liệu thật.
+Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Hai tài khoản mẫu chỉ được tạo khi bảng tài khoản rỗng; đổi mật khẩu trước khi triển khai hoặc dùng dữ liệu thật.
 
 ## Dữ liệu mẫu
 
 - Loại xe: xe tay ga (`SCOOTER`), xe số (`UNDERBONE`), xe côn tay (`MANUAL_CLUTCH`), xe máy điện (`ELECTRIC`).
 - Phụ kiện và tồn khởi tạo: `HELMET-001` (15), `GLOVE-001` (10), `LOCK-001` (5), `PHONE-001` (8).
-- Tồn ban đầu được ghi thành các phiếu nhập mẫu. Bộ dữ liệu được tạo khi khởi động nếu catalog chưa có phụ kiện.
+- Tồn ban đầu được ghi thành các phiếu nhập mẫu. Tài khoản mẫu chỉ tạo khi bảng tài khoản rỗng; loại xe chỉ thêm nếu mã chưa có; catalog phụ kiện chỉ tạo mẫu khi chưa có phụ kiện; phiếu nhập khởi tạo chỉ được ghi khi chưa có phiếu nào và đủ các phụ kiện mẫu.
 
 ## Phân quyền và thao tác
 
