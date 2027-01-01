@@ -5,6 +5,7 @@ import java.security.Principal;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -72,6 +73,31 @@ class SaleController {
 		} catch (SaleCartException ex) {
 			return showCart(model, ex.getMessage(), null);
 		}
+	}
+
+	@GetMapping("/sales/orders")
+	String orders(Principal principal, Authentication authentication, Model model) {
+		boolean manager = hasManagerRole(authentication);
+		model.addAttribute("orders", sales.findOrdersVisibleTo(principal.getName(), manager));
+		model.addAttribute("managerView", manager);
+		return "sales/orders";
+	}
+
+	@GetMapping("/sales/orders/{id}")
+	String orderDetail(@PathVariable Long id, Principal principal, Authentication authentication, Model model) {
+		try {
+			var saleOrder = sales.findOrderVisibleTo(id, principal.getName(), hasManagerRole(authentication));
+			model.addAttribute("saleOrder", saleOrder);
+			return "sales/order-detail";
+		} catch (SaleCartException ex) {
+			throw new org.springframework.web.server.ResponseStatusException(
+					org.springframework.http.HttpStatus.NOT_FOUND, ex.getMessage());
+		}
+	}
+
+	private boolean hasManagerRole(Authentication authentication) {
+		return authentication.getAuthorities().stream()
+				.anyMatch(authority -> authority.getAuthority().equals("ROLE_MANAGER"));
 	}
 
 	private String showCart(Model model, String error) {

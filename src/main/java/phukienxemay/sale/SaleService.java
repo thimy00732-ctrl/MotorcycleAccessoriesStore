@@ -1,6 +1,7 @@
 package phukienxemay.sale;
 
 import java.math.RoundingMode;
+import java.util.List;
 
 import javax.money.Monetary;
 import javax.money.MonetaryAmount;
@@ -67,6 +68,17 @@ public class SaleService {
 				.map(CartItem::getPrice)
 				.reduce(MonetaryAmount::add)
 				.orElse(Money.of(0, Monetary.getCurrency(CURRENCY)));
+	}
+
+	public List<SaleOrder> findOrdersVisibleTo(String username, boolean manager) {
+		return manager ? saleOrders.findAllByOrderBySoldAtDesc()
+				: saleOrders.findAllBySoldByOrderBySoldAtDesc(username);
+	}
+
+	public SaleOrder findOrderVisibleTo(Long orderId, String username, boolean manager) {
+		return (manager ? saleOrders.findById(orderId)
+				: saleOrders.findByIdAndSoldBy(orderId, username))
+				.orElseThrow(() -> new SaleCartException("Không tìm thấy đơn hàng."));
 	}
 
 	public void add(String accessoryCode, int quantity) {

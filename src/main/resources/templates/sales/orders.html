@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content}, title='Danh sách đơn bán')}">
+    <head></head>
+    <body>
+        <section id="content">
+            <p th:if="${managerView}">Quản lý: danh sách tất cả đơn bán.</p>
+            <p th:unless="${managerView}">Danh sách đơn bán do bạn lập.</p>
+
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Thời gian</th>
+                    <th>Người lập</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Chi tiết</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="saleOrder : ${orders}">
+                    <td th:text="${saleOrder.id}">1</td>
+                    <td th:text="${#temporals.format(saleOrder.soldAt, 'dd/MM/yyyy HH:mm')}">02/01/2027 10:00</td>
+                    <td th:text="${saleOrder.soldBy}">sales</td>
+                    <td th:text="${#numbers.formatDecimal(saleOrder.total, 1, 'POINT', 0, 'COMMA') + ' ₫'}">500.000 ₫</td>
+                    <td th:text="${saleOrder.status.displayName}">Đã hoàn tất</td>
+                    <td><a class="ui small button" th:href="@{/sales/orders/{id}(id=${saleOrder.id})}">Xem chi tiết</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="6">Chưa có đơn bán nào.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </body>
+</html>

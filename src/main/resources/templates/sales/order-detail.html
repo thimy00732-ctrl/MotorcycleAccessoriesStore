@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content}, title='Chi tiết đơn bán')}">
+    <head></head>
+    <body>
+        <section id="content">
+            <div class="ui segment">
+                <p><strong>Mã đơn:</strong> <span th:text="${saleOrder.id}">1</span></p>
+                <p><strong>Mã đơn Salespoint:</strong> <span th:text="${saleOrder.salespointOrderId}">order-id</span></p>
+                <p><strong>Thời gian lập:</strong> <span th:text="${#temporals.format(saleOrder.soldAt, 'dd/MM/yyyy HH:mm')}">02/01/2027 10:00</span></p>
+                <p><strong>Người lập:</strong> <span th:text="${saleOrder.soldBy}">sales</span></p>
+                <p><strong>Trạng thái:</strong> <span th:text="${saleOrder.status.displayName}">Đã hoàn tất</span></p>
+                <p><strong>Hình thức thanh toán xác nhận:</strong> <span th:text="${saleOrder.paymentMethod.displayName}">Tiền mặt</span></p>
+            </div>
+
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th>Mã phụ kiện</th>
+                    <th>Tên phụ kiện</th>
+                    <th>Đơn giá lúc bán</th>
+                    <th>Số lượng</th>
+                    <th>Bảo hành</th>
+                    <th>Bắt đầu bảo hành</th>
+                    <th>Hết hạn bảo hành</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${saleOrder.lines}">
+                    <td th:text="${line.productCode}">HELMET-001</td>
+                    <td th:text="${line.productName}">Mũ bảo hiểm</td>
+                    <td th:text="${#numbers.formatDecimal(line.unitPrice, 1, 'POINT', 0, 'COMMA') + ' ₫'}">250.000 ₫</td>
+                    <td th:text="${line.quantity}">1</td>
+                    <td th:text="${line.warrantyMonths + ' tháng'}">12 tháng</td>
+                    <td th:text="${#temporals.format(line.warrantyStartDate, 'dd/MM/yyyy')}">02/01/2027</td>
+                    <td th:text="${#temporals.format(line.warrantyExpirationDate, 'dd/MM/yyyy')}">02/01/2028</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th colspan="6">Tổng tiền đơn hàng</th>
+                    <th th:text="${#numbers.formatDecimal(saleOrder.total, 1, 'POINT', 0, 'COMMA') + ' ₫'}">250.000 ₫</th>
+                </tr>
+                </tfoot>
+            </table>
+
+            <a class="ui button" th:href="@{/sales/orders}">Quay lại danh sách đơn</a>
+        </section>
+    </body>
+</html>

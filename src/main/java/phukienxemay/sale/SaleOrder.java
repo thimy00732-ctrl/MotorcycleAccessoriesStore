@@ -17,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import org.springframework.util.Assert;
 
@@ -44,6 +45,9 @@ public class SaleOrder {
 	@Enumerated(EnumType.STRING)
 	private PaymentMethodType paymentMethod;
 
+	@Transient
+	private SaleOrderStatus status = SaleOrderStatus.COMPLETED;
+
 	@OneToMany(mappedBy = "saleOrder", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
 	private List<SaleOrderLine> lines = new ArrayList<>();
 
@@ -62,6 +66,7 @@ public class SaleOrder {
 		this.soldAt = soldAt;
 		this.total = total;
 		this.paymentMethod = paymentMethod;
+		this.status = SaleOrderStatus.COMPLETED;
 	}
 
 	void addLine(SaleOrderLine line) {
@@ -74,5 +79,6 @@ public class SaleOrder {
 	public LocalDateTime getSoldAt() { return soldAt; }
 	public BigDecimal getTotal() { return total; }
 	public PaymentMethodType getPaymentMethod() { return paymentMethod; }
+	public SaleOrderStatus getStatus() { return status; }
 	public List<SaleOrderLine> getLines() { return Collections.unmodifiableList(lines); }
 }

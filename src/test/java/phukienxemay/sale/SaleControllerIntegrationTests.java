@@ -1,5 +1,9 @@
 package phukienxemay.sale;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -139,6 +143,55 @@ class SaleControllerIntegrationTests {
 				.andExpect(view().name("cart"))
 				.andExpect(model().attribute("cartError", "Giỏ hàng đang trống, không thể thanh toán."));
 		assertThat(saleOrders.findAll()).isEmpty();
+	}
+
+	@Test
+	@WithMockUser(username = "manager", roles = "MANAGER")
+	void managerCanViewAllOrdersAndOrderDetails() throws Exception {
+		var salesOrder = createSaleOrder("sales", "SALES-ORDER-1");
+		createSaleOrder("other-sales", "SALES-ORDER-2");
+
+		var list = mvc.perform(get("/sales/orders"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("sales/orders"))
+				.andReturn();
+		assertThat((java.util.List<?>) list.getModelAndView().getModel().get("orders")).hasSize(2);
+
+		mvc.perform(get("/sales/orders/{id}", salesOrder.getId()))
+				.andExpect(status().isOk())
+				.andExpect(view().name("sales/order-detail"))
+				.andExpect(model().attributeExists("saleOrder"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+						.string(org.hamcrest.Matchers.containsString("SALES-ORDER-1")));
+	}
+
+	@Test
+	@WithMockUser(username = "sales", roles = "SALES_STAFF")
+	void salesStaffCanOnlyViewOwnOrdersEvenByDirectUrl() throws Exception {
+		var ownOrder = createSaleOrder("sales", "OWN-ORDER");
+		var anotherSellerOrder = createSaleOrder("another-sales", "OTHER-ORDER");
+
+		var list = mvc.perform(get("/sales/orders"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("sales/orders"))
+				.andReturn();
+		var visibleOrders = (java.util.List<?>) list.getModelAndView().getModel().get("orders");
+		assertThat(visibleOrders).hasSize(1);
+		assertThat(((SaleOrder) visibleOrders.getFirst()).getId()).isEqualTo(ownOrder.getId());
+
+		mvc.perform(get("/sales/orders/{id}", ownOrder.getId()))
+				.andExpect(status().isOk())
+				.andExpect(view().name("sales/order-detail"));
+		mvc.perform(get("/sales/orders/{id}", anotherSellerOrder.getId()))
+				.andExpect(status().isNotFound());
+	}
+
+	private SaleOrder createSaleOrder(String seller, String productCode) {
+		var order = new SaleOrder("salespoint-" + productCode, seller,
+				LocalDateTime.of(2027, 1, 2, 10, 30), new BigDecimal("250000.00"), PaymentMethodType.CASH);
+		order.addLine(new SaleOrderLine(order, "product-" + productCode, productCode, "Phụ kiện kiểm thử",
+				new BigDecimal("250000.00"), 1, 12, LocalDate.of(2027, 1, 2)));
+		return saleOrders.save(order);
 	}
 
 }
