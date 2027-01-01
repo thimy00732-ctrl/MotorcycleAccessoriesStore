@@ -1,6 +1,6 @@
 # Quản lý cửa hàng phụ kiện xe máy
 
-Ứng dụng Spring Boot + Salespoint, giao diện Thymeleaf tiếng Việt. Phạm vi đã triển khai trong bản này gồm đăng nhập/phân quyền, quản lý phụ kiện và loại xe, xem tồn kho, nhập hàng, lưu phiếu nhập, cảnh báo tồn thấp và tra cứu bảo hành. Giỏ hàng, bán hàng và lịch sử đơn thuộc phần việc riêng; chưa có luồng giao diện bán hàng để phát sinh dữ liệu giao dịch.
+Ứng dụng Spring Boot + Salespoint, giao diện Thymeleaf tiếng Việt. Phạm vi đã triển khai trong bản này gồm đăng nhập/phân quyền, quản lý phụ kiện và loại xe, xem tồn kho, nhập hàng, lưu phiếu nhập, cảnh báo tồn thấp, tra cứu bảo hành và thống kê sản phẩm bán chạy từ dữ liệu đơn Salespoint. Giỏ hàng, bán hàng và lịch sử đơn thuộc phần việc riêng; chưa có luồng giao diện bán hàng để phát sinh dữ liệu giao dịch.
 
 ## Yêu cầu
 
@@ -38,6 +38,7 @@ Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Hai tài khoản mẫu
 
 - Cả hai vai trò đăng nhập, tra cứu/lọc phụ kiện tại `/products`, xem tồn/lịch sử nhập tại `/stock` và tra cứu bảo hành tại `/warranty`.
 - Tra cứu bảo hành nhận mã hoặc tên phụ kiện; dữ liệu ngày bắt đầu và ngày hết hạn chỉ hiển thị sau khi có sự kiện hoàn tất đơn lưu snapshot bảo hành. Sản phẩm chưa có giao dịch được báo chưa đủ dữ liệu, không suy diễn ngày bảo hành từ catalog.
+- Chỉ Quản lý xem `/statistics/best-selling`; báo cáo cộng số lượng từ chi tiết các đơn Salespoint có trạng thái hoàn tất, không dùng tồn kho. Báo cáo bao quát toàn bộ thời gian vì Salespoint hiện không lưu thời điểm hoàn tất riêng; khi chưa có đơn phù hợp, trang báo không có dữ liệu. Chức năng cần luồng bán hàng tạo đơn trước khi có số liệu thực tế.
 - Chỉ Quản lý thêm, sửa, ngừng bán phụ kiện và ghi nhận nhập hàng tại `/stock`.
 - Số lượng nhập phải là số nguyên dương. Ghi nhận phiếu nhập và tăng tồn được thực hiện trong cùng transaction.
 - `LowStockListener` nhận `OrderCompleted` sau khi transaction hoàn tất, đọc tồn đã được Salespoint cập nhật rồi ghi cảnh báo `WARN` khi tồn nhỏ hơn hoặc bằng ngưỡng của phụ kiện. Listener không tự trừ tồn. Hiện chưa có luồng bán hàng trong giao diện để phát sinh sự kiện này; listener được kiểm thử bằng sự kiện giả lập.

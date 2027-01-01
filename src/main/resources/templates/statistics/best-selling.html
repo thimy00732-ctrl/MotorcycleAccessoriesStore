@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(content=~{:: #content}, title=#{statistics.bestSelling.title})}">
+    <head></head>
+    <body>
+        <section id="content">
+            <p th:text="#{statistics.bestSelling.allTime}">Thống kê toàn bộ thời gian từ các đơn đã hoàn tất.</p>
+            <div class="ui info message" th:if="${#lists.isEmpty(products)}"
+                 th:text="#{statistics.bestSelling.noResults}">Chưa có dữ liệu thống kê.</div>
+
+            <table class="ui celled table" th:if="${!#lists.isEmpty(products)}">
+                <thead>
+                <tr>
+                    <th th:text="#{statistics.bestSelling.rank}">Thứ hạng</th>
+                    <th th:text="#{products.code}">Mã phụ kiện</th>
+                    <th th:text="#{products.name}">Tên phụ kiện</th>
+                    <th th:text="#{statistics.bestSelling.quantity}">Số lượng đã bán</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="product : ${products}">
+                    <td th:text="${product.rank}">1</td>
+                    <td th:text="${product.productCode}">HELMET-001</td>
+                    <td th:text="${product.productName}">Mũ bảo hiểm</td>
+                    <td th:text="${product.quantitySoldDisplay}">5</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </body>
+</html>

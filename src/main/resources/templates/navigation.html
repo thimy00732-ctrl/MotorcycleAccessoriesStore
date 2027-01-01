@@ -12,6 +12,8 @@
                    sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.stock}">Tồn kho</a>
                 <a class="item" th:href="@{/warranty}"
                    sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.warranty}">Tra cứu bảo hành</a>
+                <a class="item" th:href="@{/statistics/best-selling}"
+                   sec:authorize="hasRole('MANAGER')" th:text="#{nav.bestSelling}">Sản phẩm bán chạy</a>
 
                 <div class="right menu">
                     <a class="item" th:href="@{/login}" sec:authorize="!isAuthenticated()" th:text="#{nav.login}">Đăng nhập</a>
