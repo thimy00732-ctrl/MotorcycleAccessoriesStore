@@ -47,12 +47,28 @@ class InventoryControllerIntegrationTests {
 				.andExpect(header().string(HttpHeaders.LOCATION, endsWith("/login")));//
 	}
 
-	@Test // #75
-	@WithMockUser(username = "boss", roles = "BOSS")
-	void stockIsAccessibleForAdmin() throws Exception {
+	@Test
+	@WithMockUser(username = "manager", roles = "MANAGER")
+	void stockIsAccessibleForManager() throws Exception {
 
 		mvc.perform(get("/stock")) //
 				.andExpect(status().isOk()) //
 				.andExpect(model().attributeExists("stock"));
+	}
+
+	@Test
+	@WithMockUser(username = "sales", roles = "SALES_STAFF")
+	void stockIsAccessibleForSalesStaff() throws Exception {
+
+		mvc.perform(get("/stock")) //
+				.andExpect(status().isOk()) //
+				.andExpect(model().attributeExists("stock"));
+	}
+
+	@Test
+	@WithMockUser(username = "customer", roles = "CUSTOMER")
+	void rejectsAuthenticatedUsersWithoutAStaffRole() throws Exception {
+
+		mvc.perform(get("/stock")).andExpect(status().isForbidden());
 	}
 }

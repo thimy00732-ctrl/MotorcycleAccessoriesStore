@@ -27,11 +27,17 @@ class StaffAccountDataInitializer implements DataInitializer {
 	@Override
 	public void initialize() {
 
-		if (userAccountManagement.findByUsername("boss").isPresent()) {
+		createIfMissing("manager", "manager123", StaffRoles.MANAGER);
+		createIfMissing("sales", "sales123", StaffRoles.SALES_STAFF);
+	}
+
+	private void createIfMissing(String username, String password, String role) {
+
+		if (userAccountManagement.findByUsername(username).isPresent()) {
 			return;
 		}
 
-		LOG.info("Creating default manager account.");
-		userAccountManagement.create("boss", UnencryptedPassword.of("123"), Role.of("BOSS"));
+		LOG.info("Creating default {} account '{}'", role, username);
+		userAccountManagement.create(username, UnencryptedPassword.of(password), Role.of(role));
 	}
 }

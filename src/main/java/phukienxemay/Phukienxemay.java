@@ -20,8 +20,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
@@ -59,20 +59,19 @@ public class Phukienxemay {
 
 	@Configuration
 	@ConditionalOnWebApplication
+	@EnableMethodSecurity
 	static class WebSecurityConfiguration {
 
-		/**
-		 * Disabling Spring Security's CSRF support as we do not implement pre-flight request handling for the sake of
-		 * simplicity. Setting up basic security and defining login and logout options.
-		 *
-		 */
 		@Bean
-		SecurityFilterChain phukienxemaySecurity(HttpSecurity http) {
+		SecurityFilterChain phukienxemaySecurity(HttpSecurity http) throws Exception {
 
 			return http
 					.headers(headers -> headers.frameOptions(FrameOptionsConfig::sameOrigin))
-					.csrf(AbstractHttpConfigurer::disable)
-					.formLogin(login -> login.loginPage(LOGIN_ROUTE).loginProcessingUrl(LOGIN_ROUTE))
+					.authorizeHttpRequests(requests -> requests
+							.requestMatchers(LOGIN_ROUTE, "/", "/webjars/**", "/resources/**", "/error").permitAll()
+							.anyRequest().authenticated())
+					.formLogin(login -> login.loginPage(LOGIN_ROUTE).loginProcessingUrl(LOGIN_ROUTE)
+							.defaultSuccessUrl("/", true))
 					.logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/")).build();
 		}
 	}

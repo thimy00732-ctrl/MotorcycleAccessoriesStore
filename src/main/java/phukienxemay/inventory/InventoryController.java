@@ -18,6 +18,8 @@ package phukienxemay.inventory;
 import org.salespointframework.inventory.UniqueInventory;
 import org.salespointframework.inventory.UniqueInventoryItem;
 import org.springframework.security.access.prepost.PreAuthorize;
+
+import phukienxemay.StaffRoles;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +42,7 @@ class InventoryController {
 	 * @return the view name.
 	 */
 	@GetMapping("/stock")
-	@PreAuthorize("hasRole('BOSS')")
+	@PreAuthorize("hasAnyRole('MANAGER', 'SALES_STAFF')")
 	String stock(Model model) {
 
 		model.addAttribute("stock", inventory.findAll());
