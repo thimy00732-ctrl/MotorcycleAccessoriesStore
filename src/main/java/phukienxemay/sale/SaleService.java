@@ -1,6 +1,7 @@
 package phukienxemay.sale;
 
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.List;
 
 import javax.money.Monetary;
@@ -70,9 +71,19 @@ public class SaleService {
 				.orElse(Money.of(0, Monetary.getCurrency(CURRENCY)));
 	}
 
-	public List<SaleOrder> findOrdersVisibleTo(String username, boolean manager) {
-		return manager ? saleOrders.findAllByOrderBySoldAtDesc()
+	public List<SaleOrder> findOrdersVisibleTo(String username, boolean manager, LocalDate fromDate, LocalDate toDate) {
+		var visibleOrders = manager ? saleOrders.findAllByOrderBySoldAtDesc()
 				: saleOrders.findAllBySoldByOrderBySoldAtDesc(username);
+		return visibleOrders.stream()
+				.filter(order -> fromDate == null || !order.getSoldAt().toLocalDate().isBefore(fromDate))
+				.filter(order -> toDate == null || !order.getSoldAt().toLocalDate().isAfter(toDate))
+				.toList();
+	}
+
+	public void validateDateRange(LocalDate fromDate, LocalDate toDate) {
+		if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+			throw new SaleCartException("Ngày bắt đầu không được sau ngày kết thúc.");
+		}
 	}
 
 	public SaleOrder findOrderVisibleTo(Long orderId, String username, boolean manager) {

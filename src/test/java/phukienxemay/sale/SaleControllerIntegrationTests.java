@@ -3,6 +3,7 @@ package phukienxemay.sale;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -186,9 +187,55 @@ class SaleControllerIntegrationTests {
 				.andExpect(status().isNotFound());
 	}
 
+	@Test
+	@WithMockUser(username = "manager", roles = "MANAGER")
+	void dateFilterIncludesBothDaysAndRejectsReversedRange() throws Exception {
+		createSaleOrder("sales", "DATE-START", LocalDate.of(2027, 1, 10).atStartOfDay());
+		createSaleOrder("sales", "DATE-END", LocalDate.of(2027, 1, 11).atTime(LocalTime.MAX));
+		createSaleOrder("sales", "DATE-BEFORE", LocalDate.of(2027, 1, 9).atTime(LocalTime.MAX));
+		createSaleOrder("sales", "DATE-AFTER", LocalDate.of(2027, 1, 12).atStartOfDay());
+
+		var filtered = mvc.perform(get("/sales/orders")
+				.param("fromDate", "2027-01-10")
+				.param("toDate", "2027-01-11"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("sales/orders"))
+				.andReturn();
+		var visibleOrders = (java.util.List<?>) filtered.getModelAndView().getModel().get("orders");
+		assertThat(visibleOrders).hasSize(2);
+		assertThat(visibleOrders).extracting(order -> ((SaleOrder) order).getSalespointOrderId())
+				.containsExactly("salespoint-DATE-END", "salespoint-DATE-START");
+
+		mvc.perform(get("/sales/orders").param("fromDate", "2027-01-12").param("toDate", "2027-01-11"))
+				.andExpect(status().isOk())
+				.andExpect(model().attribute("orderFilterError", "Ngày bắt đầu không được sau ngày kết thúc."))
+				.andExpect(model().attribute("orders", java.util.List.of()));
+	}
+
+	@Test
+	@WithMockUser(username = "sales", roles = "SALES_STAFF")
+	void dateFilterDoesNotExposeOtherSellersOrders() throws Exception {
+		createSaleOrder("sales", "OWN-DATE-MATCH", LocalDate.of(2027, 1, 10).atTime(12, 0));
+		createSaleOrder("sales", "OWN-DATE-OUT", LocalDate.of(2027, 1, 12).atTime(12, 0));
+		createSaleOrder("another-sales", "OTHER-DATE-MATCH", LocalDate.of(2027, 1, 10).atTime(12, 0));
+
+		var filtered = mvc.perform(get("/sales/orders")
+				.param("fromDate", "2027-01-10")
+				.param("toDate", "2027-01-10"))
+				.andExpect(status().isOk())
+				.andReturn();
+		var visibleOrders = (java.util.List<?>) filtered.getModelAndView().getModel().get("orders");
+		assertThat(visibleOrders).hasSize(1);
+		assertThat(((SaleOrder) visibleOrders.getFirst()).getSalespointOrderId()).isEqualTo("salespoint-OWN-DATE-MATCH");
+	}
+
 	private SaleOrder createSaleOrder(String seller, String productCode) {
+		return createSaleOrder(seller, productCode, LocalDateTime.of(2027, 1, 2, 10, 30));
+	}
+
+	private SaleOrder createSaleOrder(String seller, String productCode, LocalDateTime soldAt) {
 		var order = new SaleOrder("salespoint-" + productCode, seller,
-				LocalDateTime.of(2027, 1, 2, 10, 30), new BigDecimal("250000.00"), PaymentMethodType.CASH);
+				soldAt, new BigDecimal("250000.00"), PaymentMethodType.CASH);
 		order.addLine(new SaleOrderLine(order, "product-" + productCode, productCode, "Phụ kiện kiểm thử",
 				new BigDecimal("250000.00"), 1, 12, LocalDate.of(2027, 1, 2)));
 		return saleOrders.save(order);

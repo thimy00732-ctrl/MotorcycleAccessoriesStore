@@ -1,5 +1,6 @@
 package phukienxemay.sale;
 
+import java.time.LocalDate;
 import java.security.Principal;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -76,10 +77,23 @@ class SaleController {
 	}
 
 	@GetMapping("/sales/orders")
-	String orders(Principal principal, Authentication authentication, Model model) {
+	String orders(Principal principal, Authentication authentication,
+			@RequestParam(required = false) LocalDate fromDate,
+			@RequestParam(required = false) LocalDate toDate, Model model) {
 		boolean manager = hasManagerRole(authentication);
-		model.addAttribute("orders", sales.findOrdersVisibleTo(principal.getName(), manager));
+		String error = null;
+		try {
+			sales.validateDateRange(fromDate, toDate);
+		} catch (SaleCartException ex) {
+			error = ex.getMessage();
+		}
+		model.addAttribute("orders", error == null
+				? sales.findOrdersVisibleTo(principal.getName(), manager, fromDate, toDate)
+				: java.util.List.of());
 		model.addAttribute("managerView", manager);
+		model.addAttribute("fromDate", fromDate);
+		model.addAttribute("toDate", toDate);
+		model.addAttribute("orderFilterError", error);
 		return "sales/orders";
 	}
 
