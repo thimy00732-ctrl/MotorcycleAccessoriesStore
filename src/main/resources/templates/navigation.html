@@ -8,6 +8,7 @@
             <div class="ui menu">
                 <a class="item" th:href="@{/products}" sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')"
                    th:text="#{nav.products}">Sản phẩm</a>
+                <a class="item" th:href="@{/cart}" sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')">Bán hàng / Giỏ hàng</a>
                 <a class="item" href="stock.html" th:href="@{/stock}"
                    sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.stock}">Tồn kho</a>
                 <a class="item" th:href="@{/warranty}"

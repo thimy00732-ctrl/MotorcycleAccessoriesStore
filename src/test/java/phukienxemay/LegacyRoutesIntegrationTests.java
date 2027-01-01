@@ -40,7 +40,7 @@ class LegacyRoutesIntegrationTests {
 		mvc.perform(get("/blurays")).andExpect(status().isNotFound());
 		mvc.perform(get("/disc/1")).andExpect(status().isNotFound());
 		mvc.perform(get("/customers")).andExpect(status().isNotFound());
-		mvc.perform(get("/cart")).andExpect(status().isNotFound());
+		mvc.perform(get("/cart")).andExpect(status().isOk());
 		mvc.perform(get("/orders")).andExpect(status().isNotFound());
 	}
 }
