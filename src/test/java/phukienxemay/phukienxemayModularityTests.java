@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package videoshop;
+package phukienxemay;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -36,9 +36,9 @@ import org.springframework.util.StringUtils;
  * @author Oliver Gierke
  */
 @TestInstance(Lifecycle.PER_CLASS)
-class VideoshopModularityTests {
+class PhukienxemayModularityTests {
 
-	private static final Class<?> APPLICATION_CLASS = VideoShop.class;
+	private static final Class<?> APPLICATION_CLASS = Phukienxemay.class;
 	private static final String BASE_PACKAGE = APPLICATION_CLASS.getSimpleName().toLowerCase(Locale.ENGLISH);
 
 	ApplicationModules modules = ApplicationModules.of(APPLICATION_CLASS);

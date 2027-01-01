@@ -2,9 +2,9 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>de.tudresden.inf.st</groupId>
-	<artifactId>videoshop</artifactId>
+	<artifactId>phukienxemay</artifactId>
 	<version>6.0.0-SNAPSHOT</version>
-	<description>The videoshop is a sample web application based on Spring Boot and the Salespoint framework.</description>
+	<description>The phukienxemay is a sample web application based on Spring Boot and the Salespoint framework.</description>
 
 	<parent>
 		<groupId>de.tudresden.inf.st.lab</groupId>

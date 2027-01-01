@@ -15,12 +15,12 @@
         <link th:href="@{/resources/css/style.css}" rel="stylesheet"
               href="../static/resources/css/style.css" type="text/css"/>
 
-        <title th:text="${#strings.isEmpty(title)} ? #{home.title} : ${title}">Videoshop</title>
+        <title th:text="${#strings.isEmpty(title)} ? #{home.title} : ${title}">Phukienxemay</title>
     </head>
     <body>
         <div class="ui container">
             <header>
-                <h1 th:text="${#strings.isEmpty(title)} ? #{home.title} : ${title}">Videoshop</h1>
+                <h1 th:text="${#strings.isEmpty(title)} ? #{home.title} : ${title}">Phukienxemay</h1>
             </header>
             <nav th:insert="~{navigation :: navigation}"></nav>
             <section th:insert="${content}"></section>

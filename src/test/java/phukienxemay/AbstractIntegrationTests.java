@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package videoshop;
+package phukienxemay;
 
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
@@ -21,7 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Base class for integration tests bootstrapping the core {@link VideoShop} configuration class.
+ * Base class for integration tests bootstrapping the core {@link Phukienxemay} configuration class.
  * 
  * @author Oliver Gierke
  * @author Andreas Zaschka

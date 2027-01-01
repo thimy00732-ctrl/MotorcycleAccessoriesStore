@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package videoshop;
+package phukienxemay;
 
 import org.salespointframework.EnableSalespoint;
 import org.springframework.boot.SpringApplication;
@@ -33,16 +33,16 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * @author Oliver Gierke
  */
 @EnableSalespoint
-public class VideoShop {
+public class Phukienxemay {
 
 	private static final String LOGIN_ROUTE = "/login";
 
 	public static void main(String[] args) {
-		SpringApplication.run(VideoShop.class, args);
+		SpringApplication.run(Phukienxemay.class, args);
 	}
 
 	@Configuration
-	static class VideoShopWebConfiguration implements WebMvcConfigurer {
+	static class PhukienxemayWebConfiguration implements WebMvcConfigurer {
 
 		/**
 		 * We configure {@code /login} to be directly routed to the {@code login} template without any controller
@@ -67,7 +67,7 @@ public class VideoShop {
 		 *
 		 */
 		@Bean
-		SecurityFilterChain videoShopSecurity(HttpSecurity http) {
+		SecurityFilterChain phukienxemaySecurity(HttpSecurity http) {
 
 			return http
 					.headers(headers -> headers.frameOptions(FrameOptionsConfig::sameOrigin))
