@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content})}">
+    <head></head>
+    <body>
+        <section id="content">
+            <form class="ui form" method="get" th:action="@{/statistics/revenue}">
+                <div class="field">
+                    <label for="period">Thống kê theo</label>
+                    <select id="period" name="period">
+                        <option value="DAY" th:selected="${period.name() == 'DAY'}">Ngày</option>
+                        <option value="MONTH" th:selected="${period.name() == 'MONTH'}">Tháng</option>
+                    </select>
+                </div>
+                <button class="ui primary button" type="submit">Xem thống kê</button>
+            </form>
+
+            <p class="ui info message">Doanh thu chỉ tính các đơn đã thanh toán và hoàn tất; đơn chưa thanh toán hoặc đã hủy không được tính.</p>
+            <div class="ui info message" th:if="${#lists.isEmpty(entries)}">Chưa có đơn hàng hoàn tất để thống kê.</div>
+
+            <table class="ui celled table" th:if="${!#lists.isEmpty(entries)}">
+                <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Doanh thu (VNĐ)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry : ${entries}">
+                    <td th:text="${entry.period}">02/01/2027</td>
+                    <td th:text="${entry.revenueDisplay}">250000</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </body>
+</html>
