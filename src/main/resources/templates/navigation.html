@@ -6,8 +6,10 @@
     <body>
         <nav th:fragment="navigation">
             <div class="ui menu">
-                <a class="item" href="stock.html" th:href="@{/stock}" sec:authorize="hasRole('BOSS')"
-                   th:text="#{nav.stock}">Tồn kho</a>
+                <a class="item" th:href="@{/products}" sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')"
+                   th:text="#{nav.products}">Sản phẩm</a>
+                <a class="item" href="stock.html" th:href="@{/stock}"
+                   sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.stock}">Tồn kho</a>
 
                 <div class="right menu">
                     <a class="item" th:href="@{/login}" sec:authorize="!isAuthenticated()" th:text="#{nav.login}">Đăng nhập</a>

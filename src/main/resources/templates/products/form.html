@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content}, title=#{${pageTitle}})}">
+    <head></head>
+    <body>
+        <section id="content">
+            <form class="ui form" method="post" th:action="${formAction}" th:object="${accessoryForm}">
+                <div class="ui negative message" th:if="${#fields.hasErrors('*')}">
+                    <p th:text="#{products.validationSummary}">Vui lòng kiểm tra lại thông tin.</p>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('code')} ? 'error'">
+                    <label for="code" th:text="#{products.code}">Mã phụ kiện</label>
+                    <input id="code" th:field="*{code}" required/>
+                    <div th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'error'">
+                    <label for="name" th:text="#{products.name}">Tên phụ kiện</label>
+                    <input id="name" th:field="*{name}" required/>
+                    <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('brand')} ? 'error'">
+                    <label for="brand" th:text="#{products.brand}">Thương hiệu</label>
+                    <input id="brand" th:field="*{brand}" required/>
+                    <div th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></div>
+                </div>
+                <div class="two fields">
+                    <div class="field" th:classappend="${#fields.hasErrors('accessoryType')} ? 'error'">
+                        <label for="accessoryType" th:text="#{products.type}">Loại phụ kiện</label>
+                        <select id="accessoryType" th:field="*{accessoryType}" required>
+                            <option value="" th:text="#{products.chooseType}">Chọn loại phụ kiện</option>
+                            <option th:each="type : ${accessoryTypes}" th:value="${type}"
+                                    th:text="${type.displayName}">Mũ bảo hiểm</option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('accessoryType')}" th:errors="*{accessoryType}"></div>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('price')} ? 'error'">
+                        <label for="price" th:text="#{products.priceVnd}">Giá (VNĐ)</label>
+                        <input id="price" type="number" min="0.01" step="1" th:field="*{price}" required/>
+                        <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                    </div>
+                </div>
+                <div class="two fields">
+                    <div class="field" th:classappend="${#fields.hasErrors('warrantyMonths')} ? 'error'">
+                        <label for="warrantyMonths" th:text="#{products.warrantyMonthsLabel}">Bảo hành (tháng)</label>
+                        <input id="warrantyMonths" type="number" min="0" step="1" th:field="*{warrantyMonths}" required/>
+                        <div th:if="${#fields.hasErrors('warrantyMonths')}" th:errors="*{warrantyMonths}"></div>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('stockWarningThreshold')} ? 'error'">
+                        <label for="stockWarningThreshold" th:text="#{products.threshold}">Ngưỡng cảnh báo tồn</label>
+                        <input id="stockWarningThreshold" type="number" min="0" step="1" th:field="*{stockWarningThreshold}" required/>
+                        <div th:if="${#fields.hasErrors('stockWarningThreshold')}" th:errors="*{stockWarningThreshold}"></div>
+                    </div>
+                </div>
+                <fieldset class="grouped fields">
+                    <legend th:text="#{products.compatibleVehicles}">Loại xe tương thích</legend>
+                    <div class="field" th:each="vehicleType : ${vehicleTypes}">
+                        <div class="ui checkbox">
+                            <input type="checkbox" th:field="*{vehicleTypeIds}" th:value="${vehicleType.id}"/>
+                            <label th:for="${#ids.prev('vehicleTypeIds')}" th:text="${vehicleType.name}">Xe tay ga</label>
+                        </div>
+                    </div>
+                    <div class="ui negative message" th:if="${#fields.hasErrors('vehicleTypeIds')}" th:text="#{products.vehicleTypeRequired}">
+                        Chọn ít nhất một loại xe hoặc đánh dấu dùng chung.
+                    </div>
+                </fieldset>
+                <div class="field">
+                    <div class="ui checkbox">
+                        <input type="checkbox" th:field="*{shared}"/>
+                        <label th:for="${#ids.prev('shared')}" th:text="#{products.shared}">Dùng chung mọi loại xe</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="ui checkbox">
+                        <input type="checkbox" th:field="*{active}"/>
+                        <label th:for="${#ids.prev('active')}" th:text="#{products.active}">Đang bán</label>
+                    </div>
+                </div>
+                <button class="ui primary button" type="submit" th:text="#{products.save}">Lưu</button>
+                <a class="ui button" th:href="@{/products}" th:text="#{products.cancel}">Hủy</a>
+            </form>
+        </section>
+    </body>
+</html>

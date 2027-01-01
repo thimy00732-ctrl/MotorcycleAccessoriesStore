@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(content=~{:: #content}, title=#{products.title})}">
+    <head></head>
+    <body>
+        <section id="content">
+            <form class="ui form" method="get" th:action="@{/products}">
+                <div class="fields">
+                    <div class="eight wide field">
+                        <label for="keyword" th:text="#{products.search}">Tìm theo mã hoặc tên</label>
+                        <input id="keyword" name="keyword" type="search" th:value="${keyword}"/>
+                    </div>
+                    <div class="six wide field">
+                        <label for="vehicleTypeId" th:text="#{products.vehicleType}">Loại xe tương thích</label>
+                        <select id="vehicleTypeId" name="vehicleTypeId" class="ui dropdown">
+                            <option value="" th:text="#{products.allVehicleTypes}">Tất cả loại xe</option>
+                            <option th:each="type : ${vehicleTypes}" th:value="${type.id}"
+                                    th:text="${type.name}" th:selected="${selectedVehicleTypeId == type.id}">Xe tay ga</option>
+                        </select>
+                    </div>
+                    <div class="two wide field">
+                        <label>&nbsp;</label>
+                        <button class="ui primary button" type="submit" th:text="#{products.searchButton}">Tìm</button>
+                    </div>
+                </div>
+            </form>
+
+            <a class="ui primary button" th:href="@{/products/new}" sec:authorize="hasRole('MANAGER')"
+               th:text="#{products.add}">Thêm phụ kiện</a>
+
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th th:text="#{products.code}">Mã</th>
+                    <th th:text="#{products.name}">Tên phụ kiện</th>
+                    <th th:text="#{products.brand}">Thương hiệu</th>
+                    <th th:text="#{products.type}">Loại phụ kiện</th>
+                    <th th:text="#{products.vehicleType}">Loại xe</th>
+                    <th th:text="#{products.price}">Giá</th>
+                    <th th:text="#{products.warranty}">Bảo hành</th>
+                    <th th:text="#{products.status}">Trạng thái</th>
+                    <th sec:authorize="hasRole('MANAGER')" th:text="#{products.actions}">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="accessory : ${accessories}">
+                    <td th:text="${accessory.code}">HELMET-001</td>
+                    <td th:text="${accessory.name}">Mũ bảo hiểm</td>
+                    <td th:text="${accessory.brand}">Asia</td>
+                    <td th:text="${accessory.accessoryType.displayName}">Mũ bảo hiểm</td>
+                    <td>
+                        <span th:if="${accessory.shared}" th:text="#{products.shared}">Dùng chung</span>
+                        <span th:unless="${accessory.shared}" th:each="type,iter : ${accessory.vehicleTypes}"
+                              th:text="${type.name + (iter.last ? '' : ', ')}">Xe tay ga</span>
+                    </td>
+                    <td th:text="${{accessory.price}}">250.000 ₫</td>
+                    <td th:text="#{products.warrantyMonths(${accessory.warrantyMonths})}">12 tháng</td>
+                    <td th:text="${accessory.active ? #messages.msg('products.active') : #messages.msg('products.inactive')}">Đang bán</td>
+                    <td sec:authorize="hasRole('MANAGER')">
+                        <a class="ui small button" th:href="@{/products/{code}/edit(code=${accessory.code})}"
+                           th:text="#{products.edit}">Sửa</a>
+                        <form th:if="${accessory.active}" method="post"
+                              th:action="@{/products/{code}/stop-selling(code=${accessory.code})}" style="display:inline">
+                            <button class="ui small negative button" type="submit" th:text="#{products.stopSelling}">Ngừng bán</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(accessories)}">
+                    <td colspan="9" th:text="#{products.noResults}">Không tìm thấy phụ kiện phù hợp.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </body>
+</html>
