@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import javax.money.MonetaryAmount;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -62,12 +63,14 @@ class SaleControllerIntegrationTests {
 		assertThat(sessionCart).isNotNull();
 		assertThat(sessionCart.size()).isEqualTo(1);
 		assertThat(sessionCart.getNumberOfItems()).isEqualTo(5);
+		assertThat(cartTotal(session)).isEqualByComparingTo("1250000");
 
 		var itemId = sessionCart.iterator().next().getId();
 		mvc.perform(post("/cart/items/{itemId}", itemId).session(session).with(csrf())
 				.param("quantity", "4"))
 				.andExpect(status().is3xxRedirection());
 		assertThat(sessionCart.getNumberOfItems()).isEqualTo(4);
+		assertThat(cartTotal(session)).isEqualByComparingTo("1000000");
 
 		var updatedItemId = sessionCart.iterator().next().getId();
 		mvc.perform(post("/cart/items/{itemId}/remove", updatedItemId).session(session).with(csrf()))
@@ -78,17 +81,32 @@ class SaleControllerIntegrationTests {
 	@Test
 	@WithMockUser(username = "sales", roles = "SALES_STAFF")
 	void rejectsInvalidQuantityInactiveProductAndStockOverflow() throws Exception {
-		mvc.perform(post("/cart/items").with(csrf())
+		var session = new MockHttpSession();
+		mvc.perform(get("/cart").session(session)).andExpect(status().isOk());
+		var accessory = accessories.findByCodeIgnoreCase("HELMET-001").orElseThrow();
+		var stockBefore = inventory.findByProduct(accessory).orElseThrow().getQuantity();
+
+		mvc.perform(post("/cart/items").session(session).with(csrf())
 				.param("accessoryCode", "HELMET-001")
 				.param("quantity", "0"))
 				.andExpect(status().isOk())
 				.andExpect(model().attribute("cartError", "Số lượng phải lớn hơn 0."));
 
-		mvc.perform(post("/cart/items").with(csrf())
+		mvc.perform(post("/cart/items").session(session).with(csrf())
+				.param("accessoryCode", "HELMET-001")
+				.param("quantity", "-1"))
+				.andExpect(status().isOk())
+				.andExpect(model().attribute("cartError", "Số lượng phải lớn hơn 0."));
+
+		mvc.perform(post("/cart/items").session(session).with(csrf())
 				.param("accessoryCode", "HELMET-001")
 				.param("quantity", "16"))
 				.andExpect(status().isOk())
-				.andExpect(model().attributeExists("cartError"));
+				.andExpect(model().attribute("cartError",
+						"Số lượng phụ kiện HELMET-001 vượt quá tồn kho hiện có (15)."));
+
+		assertThat(((Cart) session.getAttribute("scopedTarget.cart")).isEmpty()).isTrue();
+		assertThat(inventory.findByProduct(accessory).orElseThrow().getQuantity()).isEqualTo(stockBefore);
 	}
 
 	@Test
@@ -111,6 +129,9 @@ class SaleControllerIntegrationTests {
 				.param("accessoryCode", "HELMET-001")
 				.param("quantity", "2"))
 				.andExpect(status().is3xxRedirection());
+		var accessory = accessories.findByCodeIgnoreCase("HELMET-001").orElseThrow();
+		var stockBeforeCheckout = inventory.findByProduct(accessory).orElseThrow().getQuantity();
+		var ordersBeforeCheckout = saleOrders.count();
 
 		mvc.perform(post("/cart/checkout").session(session).with(csrf())
 				.param("paymentMethod", "CASH"))
@@ -121,8 +142,9 @@ class SaleControllerIntegrationTests {
 		var sessionCart = (Cart) session.getAttribute("scopedTarget.cart");
 		assertThat(sessionCart).isNotNull();
 		assertThat(sessionCart.isEmpty()).isTrue();
-		var accessory = accessories.findByCodeIgnoreCase("HELMET-001").orElseThrow();
+		assertThat(stockBeforeCheckout).isEqualTo(Quantity.of(15));
 		assertThat(inventory.findByProduct(accessory).orElseThrow().getQuantity()).isEqualTo(Quantity.of(13));
+		assertThat(saleOrders.count()).isEqualTo(ordersBeforeCheckout + 1);
 
 		var saleOrder = saleOrders.findAll().getFirst();
 		assertThat(saleOrder.getSoldBy()).isEqualTo("sales");
@@ -144,6 +166,34 @@ class SaleControllerIntegrationTests {
 				.andExpect(view().name("cart"))
 				.andExpect(model().attribute("cartError", "Giỏ hàng đang trống, không thể thanh toán."));
 		assertThat(saleOrders.findAll()).isEmpty();
+	}
+
+	@Test
+	@WithMockUser(username = "sales", roles = "SALES_STAFF")
+	void failedCheckoutDueToChangedStockKeepsCartAndDoesNotChangeStockOrSaveSale() throws Exception {
+		var session = new MockHttpSession();
+		mvc.perform(get("/cart").session(session)).andExpect(status().isOk());
+		mvc.perform(post("/cart/items").session(session).with(csrf())
+				.param("accessoryCode", "HELMET-001")
+				.param("quantity", "2"))
+				.andExpect(status().is3xxRedirection());
+
+		var accessory = accessories.findByCodeIgnoreCase("HELMET-001").orElseThrow();
+		var stockItem = inventory.findByProduct(accessory).orElseThrow();
+		inventory.save(stockItem.decreaseQuantity(Quantity.of(14)));
+		var stockAtCheckout = inventory.findByProduct(accessory).orElseThrow().getQuantity();
+		var saleCountBeforeCheckout = saleOrders.count();
+		var sessionCart = (Cart) session.getAttribute("scopedTarget.cart");
+
+		mvc.perform(post("/cart/checkout").session(session).with(csrf()).param("paymentMethod", "CASH"))
+				.andExpect(status().isOk())
+				.andExpect(model().attribute("cartError",
+						"Số lượng phụ kiện HELMET-001 vượt quá tồn kho hiện có (1)."));
+
+		assertThat(inventory.findByProduct(accessory).orElseThrow().getQuantity()).isEqualTo(stockAtCheckout);
+		assertThat(saleOrders.count()).isEqualTo(saleCountBeforeCheckout);
+		assertThat(sessionCart.isEmpty()).isFalse();
+		assertThat(sessionCart.getNumberOfItems()).isEqualTo(2);
 	}
 
 	@Test
@@ -239,6 +289,15 @@ class SaleControllerIntegrationTests {
 		order.addLine(new SaleOrderLine(order, "product-" + productCode, productCode, "Phụ kiện kiểm thử",
 				new BigDecimal("250000.00"), 1, 12, LocalDate.of(2027, 1, 2)));
 		return saleOrders.save(order);
+	}
+
+	private BigDecimal cartTotal(MockHttpSession session) throws Exception {
+		var result = mvc.perform(get("/cart").session(session))
+				.andExpect(status().isOk())
+				.andReturn();
+		var total = (MonetaryAmount) result.getModelAndView().getModel().get("cartTotal");
+		assertThat(total.getCurrency().getCurrencyCode()).isEqualTo("VND");
+		return total.getNumber().numberValue(BigDecimal.class);
 	}
 
 }
