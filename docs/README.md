@@ -1,6 +1,6 @@
 # Quản lý cửa hàng phụ kiện xe máy
 
-Ứng dụng Spring Boot + Salespoint, giao diện Thymeleaf tiếng Việt. Phạm vi đã triển khai trong bản này gồm đăng nhập/phân quyền, quản lý phụ kiện và loại xe, xem tồn kho, nhập hàng, lưu phiếu nhập, và listener cảnh báo tồn thấp. Giỏ hàng, bán hàng và lịch sử đơn thuộc phần việc riêng; các lớp Salespoint liên quan chỉ xuất hiện trong sơ đồ để mô tả điểm tích hợp, chưa có luồng giao diện tương ứng.
+Ứng dụng Spring Boot + Salespoint, giao diện Thymeleaf tiếng Việt. Phạm vi đã triển khai trong bản này gồm đăng nhập/phân quyền, quản lý phụ kiện và loại xe, xem tồn kho, nhập hàng, lưu phiếu nhập, cảnh báo tồn thấp và tra cứu bảo hành. Giỏ hàng, bán hàng và lịch sử đơn thuộc phần việc riêng; chưa có luồng giao diện bán hàng để phát sinh dữ liệu giao dịch.
 
 ## Yêu cầu
 
@@ -36,7 +36,8 @@ Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Hai tài khoản mẫu
 
 ## Phân quyền và thao tác
 
-- Cả hai vai trò đăng nhập, tra cứu/lọc phụ kiện tại `/products` và xem tồn/lịch sử nhập tại `/stock`.
+- Cả hai vai trò đăng nhập, tra cứu/lọc phụ kiện tại `/products`, xem tồn/lịch sử nhập tại `/stock` và tra cứu bảo hành tại `/warranty`.
+- Tra cứu bảo hành nhận mã hoặc tên phụ kiện; dữ liệu ngày bắt đầu và ngày hết hạn chỉ hiển thị sau khi có sự kiện hoàn tất đơn lưu snapshot bảo hành. Sản phẩm chưa có giao dịch được báo chưa đủ dữ liệu, không suy diễn ngày bảo hành từ catalog.
 - Chỉ Quản lý thêm, sửa, ngừng bán phụ kiện và ghi nhận nhập hàng tại `/stock`.
 - Số lượng nhập phải là số nguyên dương. Ghi nhận phiếu nhập và tăng tồn được thực hiện trong cùng transaction.
 - `LowStockListener` nhận `OrderCompleted` sau khi transaction hoàn tất, đọc tồn đã được Salespoint cập nhật rồi ghi cảnh báo `WARN` khi tồn nhỏ hơn hoặc bằng ngưỡng của phụ kiện. Listener không tự trừ tồn. Hiện chưa có luồng bán hàng trong giao diện để phát sinh sự kiện này; listener được kiểm thử bằng sự kiện giả lập.

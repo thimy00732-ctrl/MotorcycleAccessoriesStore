@@ -24,6 +24,10 @@ Tồn kho được giữ trong `UniqueInventory<UniqueInventoryItem>` của Sale
 
 Việc giảm kho thuộc listener nội bộ `InventoryOrderEventListener` của Salespoint khi đơn hoàn tất. Kiểm thử phát `OrderCompleted` trong transaction và xác nhận lượng tồn đã bị Salespoint trừ trước khi ứng dụng ghi cảnh báo. Chưa có controller/service bán hàng trong phạm vi này để phát sinh đơn từ giao diện.
 
+## Tra cứu bảo hành
+
+`WarrantyRecordListener` nhận `OrderCompleted` trước khi transaction commit và lưu `WarrantyRecord` cho mỗi phụ kiện trong đơn khi trạng thái đơn là `COMPLETED` (bỏ qua event do hủy đơn). Bản ghi chụp mã, tên, số tháng bảo hành và ngày bắt đầu tại thời điểm hoàn tất; ngày hết hạn được tính từ snapshot này, không dựa trên thời hạn catalog có thể đã thay đổi. `WarrantyRecordService` tìm theo mã/tên hiện tại hoặc snapshot đã bán. Sản phẩm chưa có giao dịch vẫn có thể được tìm thấy nhưng chỉ hiển thị thời hạn catalog và thông báo chưa có dữ liệu bán hàng; không tạo ngày bán giả định. Hai role nhân viên dùng giao diện `/warranty`.
+
 ## 6.1. Tài khoản và phân quyền
 
 Hệ thống có hai role nghiệp vụ: Quản lý và Nhân viên bán hàng. Người dùng đăng nhập qua Spring Security form login; mọi request nghiệp vụ cần xác thực. Cả hai role được xem catalog và tồn kho; chỉ Quản lý được sửa catalog hoặc nhập hàng. Phân quyền được đặt trên controller/server, không dựa vào việc ẩn nút trong giao diện. Mật khẩu mẫu được mã hóa bởi tích hợp Salespoint khi tạo tài khoản.
@@ -38,4 +42,4 @@ Khi Salespoint phát sự kiện hoàn tất đơn, `LowStockListener` đọc l�
 
 Các kiểm thử tích hợp bao phủ quyền đăng nhập/ghi, dữ liệu catalog, số lượng nhập bằng 0 hoặc âm, tồn sau nhập, việc lưu phiếu nhập và cảnh báo khi phát sự kiện hoàn tất đơn. Kiểm thử listener xác nhận tồn được trừ đúng một lần bởi xử lý kho của Salespoint; ứng dụng chỉ đọc kết quả và phát cảnh báo. Chạy kiểm thử bằng `.\mvnw.cmd test`; chỉ ghi kết quả trong báo cáo khi có log chạy thực tế tương ứng.
 
-Các chức năng giỏ hàng, thanh toán, đơn hàng và lịch sử đơn chưa được triển khai trong nhánh này. Salespoint `Cart`, `CartItem`, `Order`, `OrderLine` và `OrderManagement` được nêu trong sơ đồ như các lớp tích hợp dự kiến; không có lớp `SaleOrder` tự viết trong code hiện tại.
+Các chức năng giỏ hàng, thanh toán và lịch sử đơn chưa được triển khai trong nhánh này. Tra cứu bảo hành phụ thuộc sự kiện `OrderCompleted` do Salespoint phát ra khi đơn hoàn tất; bản ghi bảo hành dùng `WarrantyRecord` riêng, không thay thế `Order` hay `OrderLine`. Salespoint `Cart`, `CartItem`, `Order`, `OrderLine` và `OrderManagement` là các điểm tích hợp; không có lớp `SaleOrder` tự viết trong code hiện tại.

@@ -110,11 +110,22 @@ CHARGE_LINES_ID: CHARACTER VARYING (FK -&gt; CHARGE_LINE.ID)</panel_attributes><
 --
 ORDER_ORDER_ID: CHARACTER VARYING (FK -&gt; ORDERS.ORDER_ID)
 ATTACHED_CHARGE_LINES_ID: CHARACTER VARYING (FK -&gt; CHARGE_LINE$ATTACHED_CHARGE_LINE.ID)</panel_attributes><additional_attributes/></element>
-  <element><id>UMLNote</id><coordinates><x>920</x><y>650</y><w>380</w><h>350</h></coordinates><panel_attributes>Actual schema inspected from the running app: H2 2.4.240, schema PUBLIC, Hibernate 7.4.5, ddl-auto=update.
+  <element><id>UMLClass</id><coordinates><x>1360</x><y>40</y><w>420</w><h>230</h></coordinates><panel_attributes>WARRANTY_RECORD (WarrantyRecord)
+--
+ID: BIGINT (PK)
+ORDER_ID: CHARACTER VARYING
+PRODUCT_ID: CHARACTER VARYING
+PRODUCT_CODE: CHARACTER VARYING
+PRODUCT_NAME: CHARACTER VARYING
+WARRANTY_MONTHS: INTEGER
+WARRANTY_START_DATE: DATE
+WARRANTY_EXPIRATION_DATE: DATE
+UNIQUE: ORDER_ID, PRODUCT_ID</panel_attributes><additional_attributes/></element>
+  <element><id>UMLNote</id><coordinates><x>920</x><y>650</y><w>380</w><h>350</h></coordinates><panel_attributes>Actual schema inspected from the running app: H2 2.4.240, schema PUBLIC, Hibernate 7.4.5, ddl-auto=update. The warranty feature adds WARRANTY_RECORD (8 columns), bringing the schema to 18 tables and 81 columns.
 
 Accessory fields are columns in PRODUCT with DTYPE=Accessory; there is no ACCESSORY table. StockImport.ACCESSORY_ID references PRODUCT.PRODUCT_ID. IMPORTED_BY is stored as text, not a USER_ACCOUNT foreign key.
 
-Cart and CartItem are Salespoint in-memory objects, not JPA tables. ORDERS and ORDER_LINE are persistent tables. USER_ACCOUNT_ID / PRODUCT_ID on ORDERS, ORDER_LINE and ACCOUNTANCY_ENTRY do not have declared foreign-key constraints in this generated schema.</panel_attributes><additional_attributes/></element>
+Cart and CartItem are Salespoint in-memory objects, not JPA tables. ORDERS and ORDER_LINE are persistent tables. WARRANTY_RECORD stores order/product identifiers as snapshots without foreign keys. USER_ACCOUNT_ID / PRODUCT_ID on ORDERS, ORDER_LINE and ACCOUNTANCY_ENTRY do not have declared foreign-key constraints in this generated schema.</panel_attributes><additional_attributes/></element>
 
   <element><id>Relation</id><coordinates><x>210</x><y>340</y><w>10</w><h>40</h></coordinates><panel_attributes>lt=--</panel_attributes><additional_attributes>5;0;5;40</additional_attributes></element>
   <element><id>Relation</id><coordinates><x>420</x><y>250</y><w>40</w><h>400</h></coordinates><panel_attributes>lt=--</panel_attributes><additional_attributes>0;0;40;0;40;400;0;400</additional_attributes></element>

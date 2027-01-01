@@ -10,6 +10,8 @@
                    th:text="#{nav.products}">Sản phẩm</a>
                 <a class="item" href="stock.html" th:href="@{/stock}"
                    sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.stock}">Tồn kho</a>
+                <a class="item" th:href="@{/warranty}"
+                   sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.warranty}">Tra cứu bảo hành</a>
 
                 <div class="right menu">
                     <a class="item" th:href="@{/login}" sec:authorize="!isAuthenticated()" th:text="#{nav.login}">Đăng nhập</a>
