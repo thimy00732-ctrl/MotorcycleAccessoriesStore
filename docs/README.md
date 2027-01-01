@@ -1,6 +1,6 @@
 # Quản lý cửa hàng phụ kiện xe máy
 
-Ứng dụng Spring Boot + Salespoint, giao diện Thymeleaf tiếng Việt. Phạm vi đã triển khai trong bản này gồm đăng nhập/phân quyền, quản lý phụ kiện và loại xe, xem tồn kho, nhập hàng, lưu phiếu nhập, cảnh báo tồn thấp, tra cứu bảo hành và thống kê sản phẩm bán chạy từ dữ liệu đơn Salespoint. Giỏ hàng, bán hàng và lịch sử đơn thuộc phần việc riêng; chưa có luồng giao diện bán hàng để phát sinh dữ liệu giao dịch.
+Ứng dụng Spring Boot + Salespoint với giao diện Thymeleaf tiếng Việt. README này mô tả các chức năng đã có trong code: đăng nhập/phân quyền nhân viên, quản lý phụ kiện và loại xe, quản lý tồn và nhập hàng, cảnh báo tồn thấp, tra cứu bảo hành, và báo cáo sản phẩm bán chạy dựa trên đơn Salespoint đã hoàn tất. Chức năng tạo giỏ hàng, lập đơn/checkout, thanh toán và xem lịch sử đơn chưa thuộc phần triển khai hiện tại; vì vậy các chức năng cần dữ liệu bán hàng chỉ có kết quả thực tế sau khi module bán hàng tạo đơn phù hợp.
 
 ## Yêu cầu
 
@@ -34,14 +34,42 @@ Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Hai tài khoản mẫu
 - Phụ kiện và tồn khởi tạo: `HELMET-001` (15), `GLOVE-001` (10), `LOCK-001` (5), `PHONE-001` (8).
 - Tồn ban đầu được ghi thành các phiếu nhập mẫu. Tài khoản mẫu chỉ tạo khi bảng tài khoản rỗng; loại xe chỉ thêm nếu mã chưa có; catalog phụ kiện chỉ tạo mẫu khi chưa có phụ kiện; phiếu nhập khởi tạo chỉ được ghi khi chưa có phiếu nào và đủ các phụ kiện mẫu.
 
-## Phân quyền và thao tác
+## Chức năng đã hoàn thành
 
-- Cả hai vai trò đăng nhập, tra cứu/lọc phụ kiện tại `/products`, xem tồn/lịch sử nhập tại `/stock` và tra cứu bảo hành tại `/warranty`.
-- Tra cứu bảo hành nhận mã hoặc tên phụ kiện; dữ liệu ngày bắt đầu và ngày hết hạn chỉ hiển thị sau khi có sự kiện hoàn tất đơn lưu snapshot bảo hành. Sản phẩm chưa có giao dịch được báo chưa đủ dữ liệu, không suy diễn ngày bảo hành từ catalog.
-- Chỉ Quản lý xem `/statistics/best-selling`; báo cáo cộng số lượng từ chi tiết các đơn Salespoint có trạng thái hoàn tất, không dùng tồn kho. Báo cáo bao quát toàn bộ thời gian vì Salespoint hiện không lưu thời điểm hoàn tất riêng; khi chưa có đơn phù hợp, trang báo không có dữ liệu. Chức năng cần luồng bán hàng tạo đơn trước khi có số liệu thực tế.
-- Chỉ Quản lý thêm, sửa, ngừng bán phụ kiện và ghi nhận nhập hàng tại `/stock`.
-- Số lượng nhập phải là số nguyên dương. Ghi nhận phiếu nhập và tăng tồn được thực hiện trong cùng transaction.
-- `LowStockListener` nhận `OrderCompleted` sau khi transaction hoàn tất, đọc tồn đã được Salespoint cập nhật rồi ghi cảnh báo `WARN` khi tồn nhỏ hơn hoặc bằng ngưỡng của phụ kiện. Listener không tự trừ tồn. Hiện chưa có luồng bán hàng trong giao diện để phát sinh sự kiện này; listener được kiểm thử bằng sự kiện giả lập.
+### Đăng nhập và phân quyền
+
+- Đăng nhập/đăng xuất bằng tài khoản nhân viên; không có đăng ký khách hàng.
+- Có hai vai trò: Quản lý (`MANAGER`) và Nhân viên bán hàng (`SALES_STAFF`). Mật khẩu được Salespoint mã hóa khi tạo tài khoản.
+- Quyền được kiểm tra phía máy chủ: cả hai vai trò được tra cứu sản phẩm, xem tồn và tra cứu bảo hành; chỉ Quản lý được thay đổi catalog, nhập kho và mở báo cáo bán chạy.
+
+### Quản lý phụ kiện và loại xe
+
+- Tại `/products`, tra cứu theo mã hoặc tên và lọc theo loại xe tương thích.
+- Thông tin phụ kiện gồm mã, tên, thương hiệu, loại phụ kiện, giá, thời hạn bảo hành, loại xe tương thích/dùng chung, trạng thái đang bán và ngưỡng cảnh báo tồn. Mã là duy nhất; giá phải lớn hơn 0; bảo hành và ngưỡng cảnh báo không âm.
+- Quản lý có thể thêm, sửa hoặc ngừng bán phụ kiện. Phụ kiện gắn với một hoặc nhiều loại xe, hoặc được đánh dấu dùng chung. Dữ liệu loại xe mẫu gồm xe tay ga, xe số, xe côn tay và xe máy điện.
+
+### Tồn kho và nhập hàng
+
+- Tại `/stock`, nhân viên xem tồn hiện tại, ngưỡng cảnh báo và lịch sử phiếu nhập; chỉ Quản lý được ghi nhận nhập hàng.
+- Số lượng nhập là số nguyên dương. Hệ thống dùng `UniqueInventory` của Salespoint để cộng tồn và lưu `StockImport` trong cùng transaction; không cho nhập lượng không hợp lệ. Tồn được quản lý bởi Salespoint, không có thao tác nhập số âm.
+- `LowStockListener` nhận `OrderCompleted` sau commit, đọc tồn đã được Salespoint xử lý rồi ghi cảnh báo `WARN` nếu tồn không vượt ngưỡng riêng của phụ kiện. Listener chỉ cảnh báo, không tự trừ kho.
+
+### Tra cứu bảo hành — EX-04
+
+- Cả Quản lý và Nhân viên tra cứu tại `/warranty` theo mã hoặc tên phụ kiện.
+- Khi đơn hoàn tất, hệ thống lưu snapshot mã, tên, thời hạn bảo hành và ngày bắt đầu; ngày hết hạn được tính từ snapshot tại thời điểm đó, không lấy thời hạn catalog hiện tại để suy ngược.
+- Nếu chưa có giao dịch/snapshot bán hàng, trang báo chưa đủ dữ liệu và không bịa ngày bán hoặc ngày hết hạn. Kết quả cần dữ liệu đơn do module bán hàng tạo.
+
+### Thống kê sản phẩm bán chạy — EX-06
+
+- Chỉ Quản lý xem `/statistics/best-selling`.
+- Báo cáo đọc chi tiết `OrderLine` từ các đơn Salespoint có trạng thái `COMPLETED`, cộng số lượng theo sản phẩm và sắp xếp giảm dần. Sản phẩm đồng số lượng được cùng thứ hạng; sản phẩm chưa bán không xuất hiện.
+- Báo cáo hiện tính toàn bộ thời gian: Salespoint có ngày tạo đơn nhưng không lưu thời điểm hoàn tất riêng để lọc chính xác theo ngày. Khi chưa có đơn hoàn tất phù hợp, trang báo không có dữ liệu. Chức năng này không thay thế màn hình bán hàng hoặc tạo dữ liệu giao dịch.
+
+## Lưu trữ và dữ liệu mẫu
+
+- H2 lưu dạng file tại `db/phukienxemay.mv.db`; JPA dùng `spring.jpa.hibernate.ddl-auto=update` để tạo/cập nhật bảng mà không xóa dữ liệu hiện có. Test dùng H2 trong bộ nhớ riêng.
+- Tài khoản, loại xe, phụ kiện mẫu và tồn ban đầu chỉ được tạo theo điều kiện khởi tạo để tránh nhân bản khi khởi động lại ứng dụng. Tồn mẫu được lưu thành các phiếu nhập.
 
 ## Kiểm thử
 
