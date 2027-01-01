@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>10</zoom_level>
+  <element><id>UMLClass</id><coordinates><x>40</x><y>80</y><w>220</w><h>150</h></coordinates><panel_attributes>Product
+Salespoint
+--
+ProductIdentifier (PK)
+name
+price
+metric</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>350</x><y>60</y><w>250</w><h>210</h></coordinates><panel_attributes>Accessory extends Product
+--
+code (unique)
+brand, accessoryType
+warrantyMonths
+shared, active
+stockWarningThreshold</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>710</x><y>60</y><w>220</w><h>130</h></coordinates><panel_attributes>VehicleType
+--
+VehicleType id (PK)
+code (unique)
+name</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>680</x><y>250</y><w>270</w><h>100</h></coordinates><panel_attributes>ACCESSORY_VEHICLE_TYPE
+@JoinTable
+--
+accessory_id (FK)
+vehicle_type_id (FK)</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>350</x><y>360</y><w>250</w><h>130</h></coordinates><panel_attributes>UniqueInventoryItem
+Salespoint
+--
+product identifier (FK)
+quantity</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>40</x><y>350</y><w>220</w><h>130</h></coordinates><panel_attributes>StockImport
+--
+import id (PK)
+accessory (FK)
+quantity
+importedAt
+importedBy</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>1010</x><y>60</y><w>250</w><h>130</h></coordinates><panel_attributes>UserAccount
+Salespoint
+--
+UserAccountIdentifier (PK)
+username
+encrypted password
+roles</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>1010</x><y>270</y><w>250</w><h>130</h></coordinates><panel_attributes>Cart / CartItem
+Salespoint order package
+--
+Cart: transient cart
+CartItem: Product + Quantity
+(outside current implementation)</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>1010</x><y>470</y><w>250</w><h>150</h></coordinates><panel_attributes>Order / OrderLine
+OrderManagement
+Salespoint
+--
+Order - UserAccountIdentifier
+OrderLine - ProductIdentifier
+(outside current implementation)</panel_attributes><additional_attributes/></element>
+  <element><id>Relation</id><coordinates><x>260</x><y>125</y><w>90</w><h>30</h></coordinates><panel_attributes>lt=&lt;|--</panel_attributes><additional_attributes>10;10;80;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>600</x><y>115</y><w>110</w><h>30</h></coordinates><panel_attributes>lt=--
+0..*</panel_attributes><additional_attributes>10;10;100;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>490</x><y>270</y><w>300</w><h>120</h></coordinates><panel_attributes>lt=--</panel_attributes><additional_attributes>10;10;290;110</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>160</x><y>230</y><w>300</w><h>120</h></coordinates><panel_attributes>lt=--</panel_attributes><additional_attributes>10;110;290;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>950</x><y>120</y><w>60</w><h>180</h></coordinates><panel_attributes>lt=--</panel_attributes><additional_attributes>10;10;50;170</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>950</x><y>340</y><w>60</w><h>200</h></coordinates><panel_attributes>lt=--</panel_attributes><additional_attributes>10;10;50;190</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>600</x><y>395</y><w>410</w><h>140</h></coordinates><panel_attributes>lt=--
+ProductIdentifier</panel_attributes><additional_attributes>10;10;400;130</additional_attributes></element>
+  <element><id>UMLNote</id><coordinates><x>40</x><y>550</y><w>870</w><h>90</h></coordinates><panel_attributes>Logical ERD. Salespoint controls physical mapping and inherited entities; join/table names here are conceptual unless explicitly named in the application model.
+Cart, CartItem, Order, OrderLine and OrderManagement are Salespoint classes and are shown for integration context only; sales/history are not implemented in this scope.</panel_attributes><additional_attributes/></element>
+</diagram>

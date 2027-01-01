@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>10</zoom_level>
+  <element><id>UMLObject</id><coordinates><x>30</x><y>50</y><w>150</w><h>50</h></coordinates><panel_attributes>Quản lý</panel_attributes><additional_attributes/></element>
+  <element><id>UMLObject</id><coordinates><x>240</x><y>50</y><w>190</w><h>50</h></coordinates><panel_attributes>InventoryController</panel_attributes><additional_attributes/></element>
+  <element><id>UMLObject</id><coordinates><x>500</x><y>50</y><w>190</w><h>50</h></coordinates><panel_attributes>InventoryService</panel_attributes><additional_attributes/></element>
+  <element><id>UMLObject</id><coordinates><x>760</x><y>50</y><w>190</w><h>50</h></coordinates><panel_attributes>AccessoryCatalog</panel_attributes><additional_attributes/></element>
+  <element><id>UMLObject</id><coordinates><x>1010</x><y>50</y><w>200</w><h>50</h></coordinates><panel_attributes>UniqueInventory
+(Salespoint)</panel_attributes><additional_attributes/></element>
+  <element><id>UMLObject</id><coordinates><x>1270</x><y>50</y><w>190</w><h>50</h></coordinates><panel_attributes>StockImportRepository</panel_attributes><additional_attributes/></element>
+  <element><id>Relation</id><coordinates><x>80</x><y>150</y><w>370</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+1. POST /stock/import (mã, số lượng)</panel_attributes><additional_attributes>10;10;360;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>290</x><y>200</y><w>470</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+2. importStock(code, quantity, username)</panel_attributes><additional_attributes>10;10;460;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>550</x><y>250</y><w>420</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+3. findByCodeIgnoreCase(code)</panel_attributes><additional_attributes>10;10;410;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>550</x><y>300</y><w>660</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+4. findByProduct(accessory), increaseQuantity(quantity), save()</panel_attributes><additional_attributes>10;10;650;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>550</x><y>350</y><w>910</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+5. save(new StockImport(accessory, quantity, businessTime, username))</panel_attributes><additional_attributes>10;10;900;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>290</x><y>400</y><w>170</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+6. redirect:/stock</panel_attributes><additional_attributes>10;10;160;10</additional_attributes></element>
+  <element><id>UMLNote</id><coordinates><x>500</x><y>490</y><w>540</w><h>100</h></coordinates><panel_attributes>Transaction boundary: quantity update and StockImport persistence commit together.
+Only MANAGER may submit the import request. Invalid/non-positive quantity is rejected before service invocation.</panel_attributes><additional_attributes/></element>
+</diagram>

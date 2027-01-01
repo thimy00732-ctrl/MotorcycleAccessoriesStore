@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>10</zoom_level>
+  <element><id>UMLClass</id><coordinates><x>40</x><y>100</y><w>240</w><h>120</h></coordinates><panel_attributes>OrderCompleted
+org.salespointframework.order
+(Salespoint event)</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>360</x><y>70</y><w>270</w><h>190</h></coordinates><panel_attributes>InventoryListeners.InventoryOrderEventListener
+org.salespointframework.inventory
+(Salespoint Observer)
+--
+on(OrderCompleted)
+verifyAndUpdate(order)</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>720</x><y>70</y><w>260</w><h>190</h></coordinates><panel_attributes>UniqueInventory
+UniqueInventoryItem
+(Salespoint)
+--
+Salespoint applies stock decrease</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>360</x><y>360</y><w>270</w><h>190</h></coordinates><panel_attributes>LowStockListener
+phukienxemay.inventory
+--
+on(OrderCompleted)
+AFTER_COMMIT
+REQUIRES_NEW, readOnly</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>720</x><y>330</y><w>260</w><h>150</h></coordinates><panel_attributes>AccessoryCatalog
+findById(productId)</panel_attributes><additional_attributes/></element>
+  <element><id>UMLClass</id><coordinates><x>720</x><y>510</y><w>260</w><h>120</h></coordinates><panel_attributes>Logger
+WARN if quantity &lt;= accessory threshold
+(read-only alert)</panel_attributes><additional_attributes/></element>
+  <element><id>Relation</id><coordinates><x>280</x><y>125</y><w>80</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+order completed</panel_attributes><additional_attributes>10;10;70;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>630</x><y>130</y><w>100</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+update once</panel_attributes><additional_attributes>10;10;90;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>180</x><y>200</y><w>260</w><h>250</h></coordinates><panel_attributes>lt=--&gt;
+after commit callback</panel_attributes><additional_attributes>10;10;250;240</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>630</x><y>400</y><w>100</w><h>30</h></coordinates><panel_attributes>lt=--&gt;
+lookup + read stock</panel_attributes><additional_attributes>10;10;90;10</additional_attributes></element>
+  <element><id>Relation</id><coordinates><x>630</x><y>490</y><w>100</w><h>70</h></coordinates><panel_attributes>lt=--&gt;
+warn only</panel_attributes><additional_attributes>10;10;90;60</additional_attributes></element>
+</diagram>
