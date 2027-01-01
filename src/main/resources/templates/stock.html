@@ -2,21 +2,72 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: layout(content=~{:: #content}, title=#{stock.title})}">
-    <head>
-    </head>
+    <head></head>
     <body>
         <section id="content">
+            <h2 th:text="#{stock.title}">Tồn kho</h2>
             <table class="ui celled table">
                 <thead>
                 <tr>
+                    <th th:text="#{products.code}">Mã phụ kiện</th>
                     <th th:text="#{stock.product}">Sản phẩm</th>
                     <th th:text="#{stock.quantity}">Số lượng</th>
+                    <th th:text="#{stock.threshold}">Ngưỡng cảnh báo</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="item : ${stock}">
+                    <td th:text="${item.product.code}">HELMET-001</td>
                     <td th:text="${item.product.name}">Tên sản phẩm</td>
                     <td th:text="${{item.quantity}}">0</td>
+                    <td th:text="${item.product.stockWarningThreshold}">5</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <section sec:authorize="hasRole('MANAGER')">
+                <h3 th:text="#{stock.import}">Nhập hàng</h3>
+                <form class="ui form" method="post" th:action="@{/stock/import}" th:object="${stockImportForm}">
+                    <div class="ui negative message" th:if="${#fields.hasErrors('*')}">
+                        <p th:text="#{stock.validationSummary}">Vui lòng kiểm tra thông tin nhập hàng.</p>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('accessoryCode')} ? 'error'">
+                        <label for="accessoryCode" th:text="#{stock.accessory}">Phụ kiện</label>
+                        <select id="accessoryCode" th:field="*{accessoryCode}" required>
+                            <option value="" th:text="#{stock.selectAccessory}">Chọn phụ kiện</option>
+                            <option th:each="accessory : ${accessories}" th:value="${accessory.code}"
+                                    th:text="${accessory.code + ' - ' + accessory.name}">HELMET-001 - Mũ bảo hiểm</option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('accessoryCode')}" th:errors="*{accessoryCode}"></div>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'error'">
+                        <label for="quantity" th:text="#{stock.quantityImport}">Số lượng nhập</label>
+                        <input id="quantity" type="number" min="1" step="1" th:field="*{quantity}" required/>
+                        <div th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                    </div>
+                    <button class="ui primary button" type="submit" th:text="#{stock.importButton}">Ghi nhận nhập kho</button>
+                </form>
+            </section>
+
+            <h3 th:text="#{stock.importHistory}">Lịch sử phiếu nhập</h3>
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th th:text="#{stock.importedAt}">Thời gian</th>
+                    <th th:text="#{products.code}">Mã phụ kiện</th>
+                    <th th:text="#{stock.quantityImport}">Số lượng nhập</th>
+                    <th th:text="#{stock.importedBy}">Người nhập</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="receipt : ${imports}">
+                    <td th:text="${#temporals.format(receipt.importedAt, 'dd/MM/yyyy HH:mm')}">01/01/2027 09:00</td>
+                    <td th:text="${receipt.accessory.code}">HELMET-001</td>
+                    <td th:text="${receipt.quantity}">10</td>
+                    <td th:text="${receipt.importedBy}">manager</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(imports)}">
+                    <td colspan="4" th:text="#{stock.noImports}">Chưa có phiếu nhập.</td>
                 </tr>
                 </tbody>
             </table>

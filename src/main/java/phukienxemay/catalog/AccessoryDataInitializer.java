@@ -4,9 +4,6 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 import org.salespointframework.core.DataInitializer;
-import org.salespointframework.inventory.UniqueInventory;
-import org.salespointframework.inventory.UniqueInventoryItem;
-import org.salespointframework.quantity.Quantity;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +14,10 @@ class AccessoryDataInitializer implements DataInitializer {
 
 	private final AccessoryService accessories;
 	private final VehicleTypeRepository vehicleTypes;
-	private final UniqueInventory<UniqueInventoryItem> inventory;
 
-	AccessoryDataInitializer(AccessoryService accessories, VehicleTypeRepository vehicleTypes,
-			UniqueInventory<UniqueInventoryItem> inventory) {
+	AccessoryDataInitializer(AccessoryService accessories, VehicleTypeRepository vehicleTypes) {
 		this.accessories = accessories;
 		this.vehicleTypes = vehicleTypes;
-		this.inventory = inventory;
 	}
 
 	@Override
@@ -61,8 +55,6 @@ class AccessoryDataInitializer implements DataInitializer {
 			form.setVehicleTypeIds(Set.of(vehicleTypes.findByCode(vehicleCode).orElseThrow().getId()));
 		}
 
-		var accessory = accessories.create(form);
-		var inventoryItem = inventory.findByProduct(accessory).orElseThrow();
-		inventory.save(inventoryItem.increaseQuantity(Quantity.of(initialQuantity)));
+		accessories.create(form);
 	}
 }

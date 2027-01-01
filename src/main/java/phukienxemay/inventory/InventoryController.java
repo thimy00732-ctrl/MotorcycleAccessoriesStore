@@ -1,52 +1,55 @@
-/*
- * Copyright 2013-2019 the original author or authors.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package phukienxemay.inventory;
 
-import org.salespointframework.inventory.UniqueInventory;
-import org.salespointframework.inventory.UniqueInventoryItem;
-import org.springframework.security.access.prepost.PreAuthorize;
+import java.security.Principal;
 
-import phukienxemay.StaffRoles;
+import jakarta.validation.Valid;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
-
-// Straight forward?
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
+@PreAuthorize("hasAnyRole('MANAGER', 'SALES_STAFF')")
 class InventoryController {
 
-	private final UniqueInventory<UniqueInventoryItem> inventory;
+	private final InventoryService inventory;
 
-	InventoryController(UniqueInventory<UniqueInventoryItem> inventory) {
+	InventoryController(InventoryService inventory) {
 		this.inventory = inventory;
 	}
 
-	/**
-	 * Displays all {@link InventoryItem}s in the system
-	 *
-	 * @param model will never be {@literal null}.
-	 * @return the view name.
-	 */
 	@GetMapping("/stock")
-	@PreAuthorize("hasAnyRole('MANAGER', 'SALES_STAFF')")
 	String stock(Model model) {
+		return showStock(new StockImportForm(), model);
+	}
 
-		model.addAttribute("stock", inventory.findAll());
+	@PostMapping("/stock/import")
+	@PreAuthorize("hasRole('MANAGER')")
+	String importStock(@Valid @ModelAttribute("stockImportForm") StockImportForm form, BindingResult errors,
+			Principal principal, Model model) {
 
+		if (!errors.hasErrors()) {
+			try {
+				inventory.importStock(form.getAccessoryCode(), form.getQuantity(), principal.getName());
+				return "redirect:/stock";
+			} catch (UnknownAccessoryCodeException ex) {
+				errors.rejectValue("accessoryCode", "stock.accessory.invalid", ex.getMessage());
+			}
+		}
+
+		return showStock(form, model);
+	}
+
+	private String showStock(StockImportForm form, Model model) {
+
+		model.addAttribute("stock", inventory.findStock());
+		model.addAttribute("imports", inventory.findImports());
+		model.addAttribute("accessories", inventory.findAccessories());
+		model.addAttribute("stockImportForm", form);
 		return "stock";
 	}
 }
