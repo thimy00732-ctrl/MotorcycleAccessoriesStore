@@ -34,14 +34,10 @@ class InitialStockDataInitializer implements DataInitializer {
 			return;
 		}
 
-		add("HELMET-001", 15);
-		add("GLOVE-001", 10);
-		add("LOCK-001", 5);
-		add("PHONE-001", 8);
-	}
-
-	private void add(String code, int quantity) {
-		var accessory = accessories.findByCodeIgnoreCase(code).orElseThrow();
-		inventory.importStock(accessory.getCode(), quantity, "manager");
+		inventory.importStock(List.of(
+				new StockImportItem("HELMET-001", 15),
+				new StockImportItem("GLOVE-001", 10),
+				new StockImportItem("LOCK-001", 5),
+				new StockImportItem("PHONE-001", 8)), "manager");
 	}
 }

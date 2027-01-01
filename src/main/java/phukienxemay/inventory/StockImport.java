@@ -1,6 +1,7 @@
 package phukienxemay.inventory;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,6 +25,9 @@ public class StockImport {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	@Column(name = "import_code", length = 40)
+	private String importCode;
+
 	@ManyToOne(fetch = FetchType.EAGER, optional = false)
 	@JoinColumn(name = "accessory_id", nullable = false)
 	@NotNull
@@ -32,6 +36,9 @@ public class StockImport {
 	@Column(nullable = false)
 	@Positive
 	private int quantity;
+
+	@Column(name = "stock_after_import", precision = 19, scale = 3)
+	private BigDecimal stockAfterImport;
 
 	@Column(nullable = false)
 	@NotNull
@@ -44,6 +51,11 @@ public class StockImport {
 	private StockImport() {}
 
 	public StockImport(Accessory accessory, int quantity, LocalDateTime importedAt, String importedBy) {
+		this(accessory, quantity, importedAt, importedBy, newImportCode(), null);
+	}
+
+	public StockImport(Accessory accessory, int quantity, LocalDateTime importedAt, String importedBy,
+			String importCode, BigDecimal stockAfterImport) {
 
 		if (quantity <= 0) {
 			throw new IllegalArgumentException("Import quantity must be greater than zero");
@@ -53,10 +65,26 @@ public class StockImport {
 		org.springframework.util.Assert.hasText(importedBy, "Importer must not be blank");
 		this.importedBy = importedBy.trim();
 		this.quantity = quantity;
+		org.springframework.util.Assert.hasText(importCode, "Import code must not be blank");
+		this.importCode = importCode;
+		this.stockAfterImport = stockAfterImport;
+	}
+
+	static String newImportCode() {
+		return "PN-" + java.util.UUID.randomUUID().toString().replace("-", "").toUpperCase();
 	}
 
 	public Long getId() {
 		return id;
+	}
+
+	public String getImportCode() {
+		return importCode;
+	}
+
+	void assignImportCode(String importCode) {
+		org.springframework.util.Assert.hasText(importCode, "Import code must not be blank");
+		this.importCode = importCode;
 	}
 
 	public Accessory getAccessory() {
@@ -65,6 +93,10 @@ public class StockImport {
 
 	public int getQuantity() {
 		return quantity;
+	}
+
+	public BigDecimal getStockAfterImport() {
+		return stockAfterImport;
 	}
 
 	public LocalDateTime getImportedAt() {

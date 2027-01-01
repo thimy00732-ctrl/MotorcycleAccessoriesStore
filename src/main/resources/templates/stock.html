@@ -31,46 +31,62 @@
                     <div class="ui negative message" th:if="${#fields.hasErrors('*')}">
                         <p th:text="#{stock.validationSummary}">Vui lòng kiểm tra thông tin nhập hàng.</p>
                     </div>
-                    <div class="field" th:classappend="${#fields.hasErrors('accessoryCode')} ? 'error'">
-                        <label for="accessoryCode" th:text="#{stock.accessory}">Phụ kiện</label>
-                        <select id="accessoryCode" th:field="*{accessoryCode}" required>
-                            <option value="" th:text="#{stock.selectAccessory}">Chọn phụ kiện</option>
-                            <option th:each="accessory : ${accessories}" th:value="${accessory.code}"
-                                    th:text="${accessory.code + ' - ' + accessory.name}">HELMET-001 - Mũ bảo hiểm</option>
-                        </select>
-                        <div th:if="${#fields.hasErrors('accessoryCode')}" th:errors="*{accessoryCode}"></div>
+                    <div id="import-lines">
+                        <div class="fields import-line" th:each="line, lineStat : *{lines}">
+                            <div class="eight wide field">
+                                <label th:text="#{stock.accessory}">Phụ kiện</label>
+                                <select th:field="*{lines[__${lineStat.index}__].accessoryCode}" required>
+                                    <option value="" th:text="#{stock.selectAccessory}">Chọn phụ kiện</option>
+                                    <option th:each="accessory : ${accessories}" th:value="${accessory.code}"
+                                            th:text="${accessory.code + ' - ' + accessory.name}">HELMET-001 - Mũ bảo hiểm</option>
+                                </select>
+                                <div th:if="${#fields.hasErrors('lines[' + lineStat.index + '].accessoryCode')}"
+                                     th:errors="*{lines[__${lineStat.index}__].accessoryCode}"></div>
+                            </div>
+                            <div class="four wide field">
+                                <label th:text="#{stock.quantityImport}">Số lượng nhập</label>
+                                <input type="number" min="1" step="1"
+                                       th:field="*{lines[__${lineStat.index}__].quantity}" required/>
+                                <div th:if="${#fields.hasErrors('lines[' + lineStat.index + '].quantity')}"
+                                     th:errors="*{lines[__${lineStat.index}__].quantity}"></div>
+                            </div>
+                            <div class="four wide field">
+                                <label>&nbsp;</label>
+                                <button class="ui button remove-import-line" type="button">Xóa dòng</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'error'">
-                        <label for="quantity" th:text="#{stock.quantityImport}">Số lượng nhập</label>
-                        <input id="quantity" type="number" min="1" step="1" th:field="*{quantity}" required/>
-                        <div th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
-                    </div>
+                    <button id="add-import-line" class="ui button" type="button">Thêm sản phẩm</button>
                     <button class="ui primary button" type="submit" th:text="#{stock.importButton}">Ghi nhận nhập kho</button>
                 </form>
+                <a class="ui button" th:href="@{/stock/imports}" th:text="#{stock.importHistory}">Lịch sử phiếu nhập</a>
             </section>
-
-            <h3 th:text="#{stock.importHistory}">Lịch sử phiếu nhập</h3>
-            <table class="ui celled table">
-                <thead>
-                <tr>
-                    <th th:text="#{stock.importedAt}">Thời gian</th>
-                    <th th:text="#{products.code}">Mã phụ kiện</th>
-                    <th th:text="#{stock.quantityImport}">Số lượng nhập</th>
-                    <th th:text="#{stock.importedBy}">Người nhập</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="receipt : ${imports}">
-                    <td th:text="${#temporals.format(receipt.importedAt, 'dd/MM/yyyy HH:mm')}">01/01/2027 09:00</td>
-                    <td th:text="${receipt.accessory.code}">HELMET-001</td>
-                    <td th:text="${receipt.quantity}">10</td>
-                    <td th:text="${receipt.importedBy}">manager</td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(imports)}">
-                    <td colspan="4" th:text="#{stock.noImports}">Chưa có phiếu nhập.</td>
-                </tr>
-                </tbody>
-            </table>
+            <script>
+                const importLines = document.getElementById('import-lines');
+                const reindexImportLines = () => {
+                    importLines.querySelectorAll('.import-line').forEach((line, index) => {
+                        line.querySelectorAll('select, input').forEach((field) => {
+                            field.name = field.name.replace(/lines\[\d+\]/, `lines[${index}]`);
+                            field.id = field.id.replace(/lines\d+/, `lines${index}`);
+                        });
+                    });
+                };
+                document.getElementById('add-import-line').addEventListener('click', () => {
+                    const index = importLines.querySelectorAll('.import-line').length;
+                    const template = importLines.querySelector('.import-line').cloneNode(true);
+                    template.querySelectorAll('select, input').forEach((field) => {
+                        field.value = '';
+                    });
+                    importLines.appendChild(template);
+                    reindexImportLines();
+                });
+                importLines.addEventListener('click', (event) => {
+                    if (event.target.classList.contains('remove-import-line') && importLines.querySelectorAll('.import-line').length > 1) {
+                        event.target.closest('.import-line').remove();
+                        reindexImportLines();
+                    }
+                });
+            </script>
         </section>
     </body>
 </html>

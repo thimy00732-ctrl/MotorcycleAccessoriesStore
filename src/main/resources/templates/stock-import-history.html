@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content}, title='Lịch sử phiếu nhập')}">
+    <head></head>
+    <body>
+        <section id="content">
+            <a class="ui button" th:href="@{/stock}">Quay lại tồn kho</a>
+            <table class="ui celled table">
+                <thead>
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Ngày giờ nhập</th>
+                    <th>Người lập</th>
+                    <th>Số sản phẩm</th>
+                    <th>Chi tiết</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="slip : ${slips}">
+                    <td th:text="${slip.importCode}">PN-A12BCD345678</td>
+                    <td th:text="${#temporals.format(slip.importedAt, 'dd/MM/yyyy HH:mm:ss')}">02/01/2027 10:00:00</td>
+                    <td th:text="${slip.importedBy}">manager</td>
+                    <td th:text="${slip.lines.size()}">2</td>
+                    <td><a th:href="@{/stock/imports/{code}(code=${slip.importCode})}">Xem</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(slips)}">
+                    <td colspan="5">Chưa có phiếu nhập</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </body>
+</html>

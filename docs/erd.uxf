@@ -15,12 +15,14 @@ CODE: CHARACTER VARYING (unique)
 SHARED: BOOLEAN
 STOCK_WARNING_THRESHOLD: INTEGER
 WARRANTY_MONTHS: INTEGER</panel_attributes><additional_attributes/></element>
-  <element><id>UMLClass</id><coordinates><x>40</x><y>380</y><w>380</w><h>160</h></coordinates><panel_attributes>STOCK_IMPORT (StockImport)
+  <element><id>UMLClass</id><coordinates><x>40</x><y>380</y><w>380</w><h>200</h></coordinates><panel_attributes>STOCK_IMPORT (StockImport line / slip group)
 --
 ID: BIGINT (PK)
+IMPORT_CODE: CHARACTER VARYING (shared by slip lines)
 IMPORTED_AT: TIMESTAMP
 IMPORTED_BY: CHARACTER VARYING
 QUANTITY: INTEGER
+STOCK_AFTER_IMPORT: NUMERIC (nullable legacy snapshot)
 ACCESSORY_ID: CHARACTER VARYING (FK -&gt; PRODUCT.PRODUCT_ID)</panel_attributes><additional_attributes/></element>
   <element><id>UMLClass</id><coordinates><x>40</x><y>580</y><w>380</w><h>150</h></coordinates><panel_attributes>UNIQUE_INVENTORY_ITEM (Salespoint)
 --
@@ -121,9 +123,9 @@ WARRANTY_MONTHS: INTEGER
 WARRANTY_START_DATE: DATE
 WARRANTY_EXPIRATION_DATE: DATE
 UNIQUE: ORDER_ID, PRODUCT_ID</panel_attributes><additional_attributes/></element>
-  <element><id>UMLNote</id><coordinates><x>920</x><y>650</y><w>380</w><h>350</h></coordinates><panel_attributes>Actual schema inspected from the running app: H2 2.4.240, schema PUBLIC, Hibernate 7.4.5, ddl-auto=update. The warranty feature adds WARRANTY_RECORD (8 columns), bringing the schema to 18 tables and 81 columns.
+  <element><id>UMLNote</id><coordinates><x>920</x><y>650</y><w>380</w><h>350</h></coordinates><panel_attributes>Actual schema inspected from the running app: H2 2.4.240, schema PUBLIC, Hibernate 7.4.5, ddl-auto=update. WARRANTY_RECORD adds 8 columns; EX-05 adds IMPORT_CODE and STOCK_AFTER_IMPORT to STOCK_IMPORT.
 
-Accessory fields are columns in PRODUCT with DTYPE=Accessory; there is no ACCESSORY table. StockImport.ACCESSORY_ID references PRODUCT.PRODUCT_ID. IMPORTED_BY is stored as text, not a USER_ACCOUNT foreign key.
+Accessory fields are columns in PRODUCT with DTYPE=Accessory; there is no ACCESSORY table. StockImport.ACCESSORY_ID references PRODUCT.PRODUCT_ID. IMPORTED_BY is stored as text, not a USER_ACCOUNT foreign key. Multiple STOCK_IMPORT rows with the same IMPORT_CODE form one receipt. STOCK_AFTER_IMPORT is nullable for historical rows where no snapshot was recorded.
 
 Cart and CartItem are Salespoint in-memory objects, not JPA tables. ORDERS and ORDER_LINE are persistent tables. WARRANTY_RECORD stores order/product identifiers as snapshots without foreign keys. USER_ACCOUNT_ID / PRODUCT_ID on ORDERS, ORDER_LINE and ACCOUNTANCY_ENTRY do not have declared foreign-key constraints in this generated schema.</panel_attributes><additional_attributes/></element>
 

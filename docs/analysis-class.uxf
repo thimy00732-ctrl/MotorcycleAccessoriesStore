@@ -16,17 +16,21 @@ code: String
 name: String</panel_attributes><additional_attributes/></element>
   <element><id>UMLClass</id><coordinates><x>40</x><y>300</y><w>220</w><h>110</h></coordinates><panel_attributes>AccessoryCatalog
 extends Catalog&lt;Accessory&gt;</panel_attributes><additional_attributes/></element>
-  <element><id>UMLClass</id><coordinates><x>330</x><y>280</y><w>220</w><h>150</h></coordinates><panel_attributes>StockImport
+  <element><id>UMLClass</id><coordinates><x>330</x><y>280</y><w>220</w><h>200</h></coordinates><panel_attributes>StockImport (line; same code groups a slip)
 --
 accessory: Accessory
 quantity: int
 importedAt: LocalDateTime
-importedBy: String</panel_attributes><additional_attributes/></element>
+importedBy: String
+importCode: String
+stockAfterImport: BigDecimal?</panel_attributes><additional_attributes/></element>
   <element><id>UMLClass</id><coordinates><x>620</x><y>280</y><w>220</w><h>150</h></coordinates><panel_attributes>InventoryService
 --
 findStock()
 findImports()
-importStock(code, quantity, user)</panel_attributes><additional_attributes/></element>
+findImportSlips(), findImportSlip(code)
+importStock(lines, authenticatedUser)
+(transaction: update stock + save all lines)</panel_attributes><additional_attributes/></element>
   <element><id>UMLClass</id><coordinates><x>40</x><y>490</y><w>220</w><h>120</h></coordinates><panel_attributes>Product
 org.salespointframework.catalog
 (Salespoint base class)</panel_attributes><additional_attributes/></element>

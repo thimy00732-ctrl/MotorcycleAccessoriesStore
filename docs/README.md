@@ -48,10 +48,12 @@ Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Hai tài khoản mẫu
 - Thông tin phụ kiện gồm mã, tên, thương hiệu, loại phụ kiện, giá, thời hạn bảo hành, loại xe tương thích/dùng chung, trạng thái đang bán và ngưỡng cảnh báo tồn. Mã là duy nhất; giá phải lớn hơn 0; bảo hành và ngưỡng cảnh báo không âm.
 - Quản lý có thể thêm, sửa hoặc ngừng bán phụ kiện. Phụ kiện gắn với một hoặc nhiều loại xe, hoặc được đánh dấu dùng chung. Dữ liệu loại xe mẫu gồm xe tay ga, xe số, xe côn tay và xe máy điện.
 
-### Tồn kho và nhập hàng
+### Tồn kho và nhập hàng — EX-05
 
-- Tại `/stock`, nhân viên xem tồn hiện tại, ngưỡng cảnh báo và lịch sử phiếu nhập; chỉ Quản lý được ghi nhận nhập hàng.
-- Số lượng nhập là số nguyên dương. Hệ thống dùng `UniqueInventory` của Salespoint để cộng tồn và lưu `StockImport` trong cùng transaction; không cho nhập lượng không hợp lệ. Tồn được quản lý bởi Salespoint, không có thao tác nhập số âm.
+- Tại `/stock`, nhân viên xem tồn hiện tại và ngưỡng cảnh báo. Chỉ Quản lý được lập phiếu tại `/stock/import` hoặc mở `/stock/imports` và `/stock/imports/{code}`; quyền được kiểm tra phía máy chủ.
+- Một phiếu có một hoặc nhiều dòng phụ kiện đã tồn tại. Phiếu rỗng, mã không hợp lệ và số lượng không phải số nguyên dương bị từ chối. Mã phiếu, thời gian nghiệp vụ, người lập từ tài khoản đăng nhập, sản phẩm và số lượng được lưu.
+- `InventoryService` tăng tồn bằng `UniqueInventory` và lưu mọi dòng phiếu trong cùng transaction; nếu thao tác lưu thất bại, transaction rollback cả phiếu và tồn. Mỗi dòng lưu snapshot tồn sau khi nhập; dòng lịch sử cũ không có snapshot thì giao diện báo không có dữ liệu thay vì suy diễn tồn quá khứ.
+- Lịch sử phiếu được nhóm theo mã, sắp xếp mới nhất trước; có trang chi tiết theo mã và trả về 404 khi không tìm thấy. Danh sách rỗng hiển thị “Chưa có phiếu nhập”.
 - `LowStockListener` nhận `OrderCompleted` sau commit, đọc tồn đã được Salespoint xử lý rồi ghi cảnh báo `WARN` nếu tồn không vượt ngưỡng riêng của phụ kiện. Listener chỉ cảnh báo, không tự trừ kho.
 
 ### Tra cứu bảo hành — EX-04
@@ -73,7 +75,7 @@ Salespoint mã hóa mật khẩu khi tạo `UserAccount`. Hai tài khoản mẫu
 
 ## Kiểm thử
 
-Chạy toàn bộ kiểm thử bằng `.\mvnw.cmd test` (hoặc lệnh ở phần Chạy ứng dụng). Không có ảnh chụp hoặc kết quả kiểm thử giả định nào được đính kèm.
+Chạy toàn bộ kiểm thử bằng Maven Wrapper (`mvnw.cmd test` trên Windows). EX-05 được kiểm thử với phiếu nhiều dòng, dữ liệu không hợp lệ, quyền quản lý, lịch sử/chi tiết, snapshot tồn sau nhập và rollback transaction. Không có kết quả kiểm thử giả định nào được ghi trong tài liệu.
 
 ## Sơ đồ và bản nháp
 

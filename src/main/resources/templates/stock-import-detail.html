@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content}, title='Chi tiết phiếu nhập')}">
+    <head></head>
+    <body>
+        <section id="content">
+            <div class="ui negative message" th:if="${importError}" th:text="${importError}">Không tìm thấy phiếu nhập.</div>
+            <div th:if="${slip}">
+                <a class="ui button" th:href="@{/stock/imports}">Quay lại lịch sử</a>
+                <h2 th:text="${'Phiếu nhập ' + slip.importCode}">Phiếu nhập PN-A12BCD345678</h2>
+                <p><strong>Ngày giờ:</strong>
+                    <span th:text="${#temporals.format(slip.importedAt, 'dd/MM/yyyy HH:mm:ss')}">02/01/2027 10:00:00</span></p>
+                <p><strong>Người lập:</strong> <span th:text="${slip.importedBy}">manager</span></p>
+                <table class="ui celled table">
+                    <thead>
+                    <tr>
+                        <th>Mã sản phẩm</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Số lượng nhập</th>
+                        <th>Tồn sau nhập</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${slip.lines}">
+                        <td th:text="${line.accessory.code}">HELMET-001</td>
+                        <td th:text="${line.accessory.name}">Mũ bảo hiểm</td>
+                        <td th:text="${line.quantity}">10</td>
+                        <td th:text="${line.stockAfterImport == null ? 'Không có dữ liệu tại thời điểm nhập' : line.stockAfterImport.stripTrailingZeros().toPlainString()}">25</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </body>
+</html>

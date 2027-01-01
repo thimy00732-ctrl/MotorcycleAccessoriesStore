@@ -1,31 +1,21 @@
 package phukienxemay.inventory;
 
-import jakarta.validation.constraints.NotBlank;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 
 public class StockImportForm {
 
-	@NotBlank
-	private String accessoryCode;
+	@NotEmpty
+	private List<@NotNull @jakarta.validation.Valid StockImportLineForm> lines = new ArrayList<>();
 
-	@NotNull
-	@Positive
-	private Integer quantity;
-
-	public String getAccessoryCode() {
-		return accessoryCode;
+	public List<StockImportLineForm> getLines() {
+		return lines;
 	}
 
-	public void setAccessoryCode(String accessoryCode) {
-		this.accessoryCode = accessoryCode;
-	}
-
-	public Integer getQuantity() {
-		return quantity;
-	}
-
-	public void setQuantity(Integer quantity) {
-		this.quantity = quantity;
+	public void setLines(List<StockImportLineForm> lines) {
+		this.lines = lines == null ? new ArrayList<>() : lines;
 	}
 }

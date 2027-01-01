@@ -10,9 +10,9 @@ Giá được lưu bằng `MonetaryAmount` theo VND và phải lớn hơn 0. Mã
 
 ## Salespoint Inventory và nhập hàng
 
-Tồn kho được giữ trong `UniqueInventory<UniqueInventoryItem>` của Salespoint. `InventoryService.importStock` kiểm tra số lượng dương, tra cứu phụ kiện, cộng lượng hàng qua `UniqueInventoryItem.increaseQuantity`, rồi lưu `StockImport` gồm phụ kiện, lượng nhập, thời điểm nghiệp vụ và tài khoản nhân viên. Hai thao tác nằm trong cùng transaction để tránh phiếu nhập không khớp tồn.
+Tồn kho được giữ trong `UniqueInventory<UniqueInventoryItem>` của Salespoint. Theo EX-05, `InventoryService.importStock` xác thực toàn bộ danh sách dòng trước, sau đó cộng tồn từng phụ kiện qua `UniqueInventoryItem.increaseQuantity` và lưu các dòng `StockImport` có chung mã phiếu trong cùng transaction. Nếu lưu phiếu hoặc cập nhật tồn lỗi, transaction rollback toàn bộ. Mỗi dòng lưu sản phẩm, số lượng và snapshot tồn sau nhập; dữ liệu cũ chưa có snapshot được hiển thị là chưa có dữ liệu, không suy ra từ tồn hiện tại.
 
-`InventoryController` cung cấp màn hình xem tồn và nhập hàng. Quyền nhập được kiểm tra phía máy chủ; chỉ `MANAGER` được POST `/stock/import`. Nhân viên bán hàng chỉ xem. Bộ dữ liệu khởi tạo dùng `InitialStockDataInitializer` để ghi tồn ban đầu thành phiếu nhập mẫu.
+`InventoryController` cung cấp màn hình xem tồn, lập phiếu nhiều dòng, lịch sử `/stock/imports` và chi tiết `/stock/imports/{code}`. Chỉ `MANAGER` được nhập kho hoặc xem lịch sử/chi tiết; mọi route này có kiểm tra quyền phía máy chủ. Danh sách được nhóm theo mã phiếu, xếp mới nhất trước; mã không tồn tại trả 404. `LegacyStockImportDataInitializer` gán mã riêng cho các dòng cũ chưa có mã, nhưng không tạo snapshot lịch sử giả. Bộ dữ liệu khởi tạo tiếp tục dùng `InitialStockDataInitializer`.
 
 ## User Accounts
 
@@ -38,7 +38,7 @@ Hệ thống có hai role nghiệp vụ: Quản lý và Nhân viên bán hàng. 
 
 ## 6.2. Quản lý phụ kiện và kho
 
-Quản lý tra cứu phụ kiện theo mã/tên và lọc theo loại xe; có thể thêm, sửa hoặc ngừng bán. Phụ kiện có mã duy nhất, giá dương, bảo hành và ngưỡng tồn không âm. Quản lý lập phiếu nhập với số lượng nguyên dương; transaction cập nhật `UniqueInventory` và lưu `StockImport` đồng thời. Màn hình kho hiển thị lượng còn, ngưỡng cảnh báo và lịch sử phiếu nhập.
+Quản lý tra cứu phụ kiện theo mã/tên và lọc theo loại xe; có thể thêm, sửa hoặc ngừng bán. Phụ kiện có mã duy nhất, giá dương, bảo hành và ngưỡng tồn không âm. Với EX-05, Quản lý lập phiếu nhập có một hoặc nhiều dòng; phiếu rỗng, sản phẩm không có trong catalog và số lượng không dương bị từ chối. `/stock` hiển thị tồn hiện tại và ngưỡng cảnh báo; lịch sử/chi tiết phiếu chỉ dành cho Quản lý. Tồn sau nhập trên chi tiết chỉ lấy từ snapshot được ghi tại lúc nhập.
 
 Khi Salespoint phát sự kiện hoàn tất đơn, `LowStockListener` đọc lượng tồn mới sau khi Salespoint đã xử lý kho. Nếu lượng tồn không vượt ngưỡng của phụ kiện, hệ thống ghi cảnh báo. Listener không thực hiện nghiệp vụ bán hàng thay cho module Salespoint.
 
