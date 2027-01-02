@@ -1,0 +1,84 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "PRODUCT (Salespoint)" as Product {
+  * PRODUCT_ID : varchar <<PK>>
+  --
+  DTYPE : varchar
+  NAME : varchar
+  PRICE : varchar
+  CODE : varchar <<unique>>
+  BRAND : varchar
+  ACCESSORY_TYPE : enum
+  WARRANTY_MONTHS : integer
+  SHARED : boolean
+  ACTIVE : boolean
+  STOCK_WARNING_THRESHOLD : integer
+}
+
+entity "VEHICLE_TYPE" as VehicleType {
+  * ID : bigint <<PK>>
+  --
+  CODE : varchar <<unique>>
+  NAME : varchar <<unique>>
+}
+
+entity "ACCESSORY_VEHICLE_TYPE" as AccessoryVehicleType {
+  * ACCESSORY_ID : varchar <<PK, FK>>
+  * VEHICLE_TYPE_ID : bigint <<PK, FK>>
+}
+
+entity "UNIQUE_INVENTORY_ITEM (Salespoint)" as Inventory {
+  * INVENTORY_ITEM_ID : varchar <<PK>>
+  --
+  PRODUCT_PRODUCT_ID : varchar <<FK>>
+  QUANTITY_AMOUNT : numeric
+}
+
+entity "STOCK_IMPORT" as StockImport {
+  * ID : bigint <<PK>>
+  --
+  IMPORT_CODE : varchar
+  IMPORTED_AT : timestamp
+  IMPORTED_BY : varchar
+  ACCESSORY_ID : varchar <<FK>>
+  QUANTITY : integer
+  STOCK_AFTER_IMPORT : numeric
+}
+
+entity "SALE_ORDER" as SaleOrder {
+  * ID : bigint <<PK>>
+  --
+  SALESPOINT_ORDER_ID : varchar <<unique>>
+  SOLD_BY : varchar
+  SOLD_AT : timestamp
+  TOTAL : decimal
+  PAYMENT_METHOD : enum
+}
+
+entity "SALE_ORDER_LINE" as SaleOrderLine {
+  * ID : bigint <<PK>>
+  --
+  SALE_ORDER_ID : bigint <<FK>>
+  PRODUCT_ID : varchar
+  PRODUCT_CODE : varchar
+  PRODUCT_NAME : varchar
+  UNIT_PRICE : decimal
+  QUANTITY : integer
+  WARRANTY_MONTHS : integer
+  WARRANTY_START_DATE : date
+  WARRANTY_EXPIRATION_DATE : date
+}
+
+Product ||--o{ AccessoryVehicleType
+VehicleType ||--o{ AccessoryVehicleType
+Product ||--|| Inventory
+Product ||--o{ StockImport
+SaleOrder ||--|{ SaleOrderLine
+
+note right of SaleOrderLine
+  Giá bán và bảo hành là snapshot tại thời điểm bán.
+  Không có bảng WARRANTY_RECORD hay tra cứu bảo hành riêng.
+end note
+@enduml

@@ -1,33 +1,39 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-    <head>
-    </head>
-    <body>
-        <nav th:fragment="navigation">
-            <div class="ui menu">
-                <a class="item" th:href="@{/products}" sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')"
-                   th:text="#{nav.products}">Sản phẩm</a>
-                <a class="item" th:href="@{/cart}" sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')">Bán hàng / Giỏ hàng</a>
-                <a class="item" th:href="@{/sales/orders}"
-                   sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')">Đơn bán hàng</a>
-                <a class="item" href="stock.html" th:href="@{/stock}"
-                   sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.stock}">Tồn kho</a>
-                <a class="item" th:href="@{/warranty}"
-                   sec:authorize="hasAnyRole('MANAGER', 'SALES_STAFF')" th:text="#{nav.warranty}">Tra cứu bảo hành</a>
-                <a class="item" th:href="@{/statistics/best-selling}"
-                   sec:authorize="hasRole('MANAGER')" th:text="#{nav.bestSelling}">Sản phẩm bán chạy</a>
-                <a class="item" th:href="@{/statistics/revenue}"
-                   sec:authorize="hasRole('MANAGER')">Thống kê doanh thu</a>
+<body>
+<nav class="sidebar-navigation" th:fragment="navigation" aria-label="Điều hướng chính">
+    <div class="navigation-group" sec:authorize="hasRole('MANAGER')">
+        <span class="navigation-heading">QUẢN TRỊ</span>
+        <a class="navigation-link" data-active-path="/" th:href="@{/}" aria-label="Tổng quan" title="Tổng quan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-12h8V3h-8z"/></svg><span class="navigation-label">Tổng quan</span>
+        </a>
+        <a class="navigation-link" data-active-prefix="/products" th:href="@{/products}" aria-label="Sản phẩm" title="Sản phẩm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM8 7V5a4 4 0 0 1 8 0v2M4 12h16"/></svg><span class="navigation-label">Sản phẩm</span>
+        </a>
+        <a class="navigation-link" data-active-prefix="/stock" th:href="@{/stock}" aria-label="Tồn kho" title="Tồn kho">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l2-4h14l2 4M8 12h8m-8 4h5"/></svg><span class="navigation-label">Tồn kho</span>
+        </a>
+        <a class="navigation-link" data-active-prefix="/stock/imports" th:href="@{/stock/imports}" aria-label="Nhập hàng" title="Nhập hàng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 19h16"/></svg><span class="navigation-label">Nhập hàng</span>
+        </a>
+        <a class="navigation-link" data-active-prefix="/sales/orders" th:href="@{/sales/orders}" aria-label="Đơn hàng" title="Đơn hàng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2-1-2 1-3-1-3 1-2-1-2 1zM8 8h8m-8 4h8m-8 4h5"/></svg><span class="navigation-label">Đơn hàng</span>
+        </a>
+    </div>
 
-                <div class="right menu">
-                    <a class="item" th:href="@{/login}" sec:authorize="!isAuthenticated()" th:text="#{nav.login}">Đăng nhập</a>
-                    <form class="item" sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                        <button type="submit" class="ui button" th:text="#{nav.logout}">Đăng xuất</button>
-                    </form>
-                </div>
-            </div>
-            <br/>
-        </nav>
-    </body>
+    <div class="navigation-group" sec:authorize="hasRole('SALES_STAFF')">
+        <span class="navigation-heading">BÁN HÀNG</span>
+        <a class="navigation-link" data-active-path="/cart" th:href="@{/cart}" aria-label="Bán hàng" title="Bán hàng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6m4 12h.01M18 20h.01"/></svg><span class="navigation-label">Bán hàng</span>
+        </a>
+        <a class="navigation-link" data-active-prefix="/products" th:href="@{/products}" aria-label="Sản phẩm" title="Sản phẩm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v14H4zM8 7V5a4 4 0 0 1 8 0v2M4 12h16"/></svg><span class="navigation-label">Sản phẩm</span>
+        </a>
+        <a class="navigation-link" data-active-prefix="/sales/orders" th:href="@{/sales/orders}" aria-label="Đơn hàng của tôi" title="Đơn hàng của tôi">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2-1-2 1-3-1-3 1-2-1-2 1zM8 8h8m-8 4h8m-8 4h5"/></svg><span class="navigation-label">Đơn hàng của tôi</span>
+        </a>
+    </div>
+</nav>
+</body>
 </html>

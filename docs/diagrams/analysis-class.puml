@@ -1,0 +1,51 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class Product <<Salespoint>>
+class Accessory {
+  code: String
+  brand: String
+  accessoryType: AccessoryType
+  warrantyMonths: int
+  shared: boolean
+  active: boolean
+  stockWarningThreshold: int
+}
+class VehicleType {
+  code: String
+  name: String
+}
+class StockImport {
+  importCode: String
+  importedAt: DateTime
+  importedBy: String
+  quantity: int
+  stockAfterImport: Number
+}
+class SaleOrder {
+  salespointOrderId: String
+  soldBy: String
+  soldAt: DateTime
+  total: Money
+  paymentMethod: PaymentMethodType
+}
+class SaleOrderLine {
+  productCode: String
+  productName: String
+  unitPrice: Decimal
+  quantity: int
+  warrantyMonths: int
+  warrantyStartDate: Date
+  warrantyExpirationDate: Date
+}
+
+Product <|-- Accessory
+Accessory "0..*" -- "0..*" VehicleType : tương thích
+Accessory "1" -- "0..*" StockImport : nhập nhiều lần
+SaleOrder "1" *-- "1..*" SaleOrderLine
+note right of SaleOrderLine
+  Dòng đơn lưu giá và bảo hành
+  snapshot tại thời điểm bán.
+end note
+@enduml

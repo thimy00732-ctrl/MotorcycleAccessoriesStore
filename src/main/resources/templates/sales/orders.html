@@ -7,28 +7,7 @@
             <p th:if="${managerView}">Quản lý: danh sách tất cả đơn bán.</p>
             <p th:unless="${managerView}">Danh sách đơn bán do bạn lập.</p>
 
-      <div class="ui negative message" th:if="${orderFilterError != null}">
-        <span th:text="${orderFilterError}">Khoảng ngày không hợp lệ.</span>
-      </div>
-      <form class="ui form" method="get" th:action="@{/sales/orders}">
-        <div class="fields">
-          <div class="field">
-            <label for="fromDate">Từ ngày (bao gồm)</label>
-            <input id="fromDate" name="fromDate" type="date" th:value="${fromDate}"/>
-          </div>
-          <div class="field">
-            <label for="toDate">Đến ngày (bao gồm)</label>
-            <input id="toDate" name="toDate" type="date" th:value="${toDate}"/>
-          </div>
-          <div class="field">
-            <label>&nbsp;</label>
-            <button class="ui primary button" type="submit">Lọc đơn</button>
-            <a class="ui button" th:href="@{/sales/orders}">Xóa bộ lọc</a>
-          </div>
-        </div>
-      </form>
-
-            <table class="ui celled table">
+      <table class="ui celled table">
                 <thead>
                 <tr>
                     <th>Mã đơn</th>

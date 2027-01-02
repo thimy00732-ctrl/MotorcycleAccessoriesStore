@@ -1,7 +1,6 @@
 package phukienxemay.sale;
 
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.List;
 
 import javax.money.Monetary;
@@ -15,7 +14,6 @@ import org.salespointframework.order.CartItem;
 import org.salespointframework.order.Order;
 import org.salespointframework.order.OrderCompletionFailure;
 import org.salespointframework.order.OrderManagement;
-import org.salespointframework.payment.Cash;
 import org.salespointframework.quantity.Quantity;
 import org.salespointframework.time.BusinessTime;
 import org.salespointframework.useraccount.UserAccountManagement;
@@ -37,12 +35,12 @@ public class SaleService {
 	private final UniqueInventory<UniqueInventoryItem> inventory;
 	private final OrderManagement<Order> orders;
 	private final UserAccountManagement userAccounts;
-	private final SaleOrderRepository saleOrders;
+	private final LegacySaleOrderRepository saleOrders;
 	private final BusinessTime businessTime;
 
 	SaleService(Cart cart, AccessoryCatalog accessories,
 			UniqueInventory<UniqueInventoryItem> inventory, OrderManagement<Order> orders,
-			UserAccountManagement userAccounts, SaleOrderRepository saleOrders, BusinessTime businessTime) {
+			UserAccountManagement userAccounts, LegacySaleOrderRepository saleOrders, BusinessTime businessTime) {
 		this.cart = cart;
 		this.accessories = accessories;
 		this.inventory = inventory;
@@ -71,22 +69,12 @@ public class SaleService {
 				.orElse(Money.of(0, Monetary.getCurrency(CURRENCY)));
 	}
 
-	public List<SaleOrder> findOrdersVisibleTo(String username, boolean manager, LocalDate fromDate, LocalDate toDate) {
-		var visibleOrders = manager ? saleOrders.findAllByOrderBySoldAtDesc()
+	public List<LegacySaleOrder> findOrdersVisibleTo(String username, boolean manager) {
+		return manager ? saleOrders.findAllByOrderBySoldAtDesc()
 				: saleOrders.findAllBySoldByOrderBySoldAtDesc(username);
-		return visibleOrders.stream()
-				.filter(order -> fromDate == null || !order.getSoldAt().toLocalDate().isBefore(fromDate))
-				.filter(order -> toDate == null || !order.getSoldAt().toLocalDate().isAfter(toDate))
-				.toList();
 	}
 
-	public void validateDateRange(LocalDate fromDate, LocalDate toDate) {
-		if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
-			throw new SaleCartException("Ngày bắt đầu không được sau ngày kết thúc.");
-		}
-	}
-
-	public SaleOrder findOrderVisibleTo(Long orderId, String username, boolean manager) {
+	public LegacySaleOrder findOrderVisibleTo(Long orderId, String username, boolean manager) {
 		return (manager ? saleOrders.findById(orderId)
 				: saleOrders.findByIdAndSoldBy(orderId, username))
 				.orElseThrow(() -> new SaleCartException("Không tìm thấy đơn hàng."));
@@ -152,7 +140,7 @@ public class SaleService {
 			throw new SaleCartException("Giỏ hàng đang trống, không thể thanh toán.");
 		}
 		if (paymentMethod == null) {
-			throw new SaleCartException("Vui lòng xác nhận hình thức thanh toán.");
+			throw new SaleCartException("Vui lòng chọn hình thức thanh toán.");
 		}
 
 		var soldAt = businessTime.getTime();
@@ -166,10 +154,11 @@ public class SaleService {
 		var account = userAccounts.findByUsername(username)
 				.orElseThrow(() -> new SaleCartException("Không tìm thấy tài khoản nhân viên đang đăng nhập."));
 
-		var order = cart.createOrderFor(account.getId());
-		order.setPaymentMethod(Cash.CASH);
+		var order = new SaleOrder(account.getId(), username, soldAt);
+		cart.addItemsTo(order);
+		order.setPaymentMethod(paymentMethod.getSalespointPaymentMethod());
 		order.addChargeLine(Money.of(0, Monetary.getCurrency(CURRENCY)), "Điều chỉnh tiền tệ VND");
-		order = orders.save(order);
+		orders.save(order);
 
 		if (!orders.payOrder(order)) {
 			throw new SaleCartException("Không thể xác nhận thanh toán của đơn hàng.");
@@ -177,7 +166,7 @@ public class SaleService {
 
 		var total = order.getTotal().getNumber().numberValueExact(java.math.BigDecimal.class)
 				.setScale(2, RoundingMode.HALF_UP);
-		var saleOrder = new SaleOrder(order.getId().toString(), username, soldAt, total, paymentMethod);
+		var legacyOrder = new LegacySaleOrder(order.getId().toString(), username, soldAt, total, paymentMethod);
 		var warrantyStartDate = soldAt.toLocalDate();
 
 		for (CartItem item : cart) {
@@ -186,11 +175,10 @@ public class SaleService {
 			var quantity = item.getQuantity().getAmount().intValueExact();
 			var unitPrice = accessory.getPrice().getNumber().numberValueExact(java.math.BigDecimal.class)
 					.setScale(2, RoundingMode.HALF_UP);
-			saleOrder.addLine(new SaleOrderLine(saleOrder, accessory.getId().toString(), accessory.getCode(),
+			legacyOrder.addLine(new SaleOrderLine(legacyOrder, accessory.getId().toString(), accessory.getCode(),
 					accessory.getName(), unitPrice, quantity, accessory.getWarrantyMonths(), warrantyStartDate));
 		}
-
-		var savedSaleOrder = saleOrders.save(saleOrder);
+		saleOrders.save(legacyOrder);
 
 		try {
 			orders.completeOrder(order);
@@ -201,6 +189,6 @@ public class SaleService {
 		}
 
 		cart.clear();
-		return savedSaleOrder;
+		return order;
 	}
 }

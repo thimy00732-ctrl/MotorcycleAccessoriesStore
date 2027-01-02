@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(content=~{:: #content}, title=#{stock.adjust.title})}">
+    <head></head>
+    <body>
+        <section id="content">
+            <h2 th:text="#{stock.adjust.title}">Điều chỉnh tồn kho</h2>
+            <p><strong th:text="#{products.code}">Mã phụ kiện</strong>:
+                <span th:text="${accessory.code}">HELMET-001</span></p>
+            <p><strong th:text="#{stock.product}">Sản phẩm</strong>:
+                <span th:text="${accessory.name}">Mũ bảo hiểm</span></p>
+            <p><strong th:text="#{stock.quantity}">Tồn hiện tại</strong>:
+                <span th:text="${currentQuantity}">10</span></p>
+            <form class="ui form" method="post"
+                  th:action="@{/stock/{code}/adjust(code=${accessory.code})}"
+                  th:object="${stockAdjustmentForm}">
+                <div class="ui negative message" th:if="${#fields.hasErrors('*')}">
+                    <p th:text="#{stock.adjust.validation}">Vui lòng nhập số lượng tồn không âm.</p>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'error'">
+                    <label for="quantity" th:text="#{stock.adjust.quantity}">Số lượng sau kiểm kê</label>
+                    <input id="quantity" type="number" min="0" step="1" th:field="*{quantity}" required/>
+                    <div th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                </div>
+                <button class="ui primary button" type="submit" th:text="#{stock.adjust.save}">Lưu tồn kho</button>
+                <a class="ui button" th:href="@{/stock}" th:text="#{products.cancel}">Hủy</a>
+            </form>
+        </section>
+    </body>
+</html>

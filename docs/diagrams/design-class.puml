@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+
+class Product <<Salespoint>>
+class Accessory
+class VehicleType
+class AccessoryCatalog
+class AccessoryService
+class ProductController
+class InventoryController
+class InventoryService
+class StockImportRepository
+class StockImport
+class SaleController
+class SaleService
+class LegacySaleOrderRepository
+class SaleOrder
+class SaleOrderLine
+class Cart <<Salespoint>>
+class OrderManagement <<Salespoint>>
+class UniqueInventory <<Salespoint>>
+class LowStockListener <<Observer>>
+class OrderCompleted <<Salespoint event>>
+enum PaymentMethodType {
+  CASH
+  BANK_TRANSFER
+}
+class SimulatedBankTransfer <<PaymentMethod>>
+
+Product <|-- Accessory
+AccessoryCatalog --> Accessory
+AccessoryService --> AccessoryCatalog
+AccessoryService --> VehicleType
+ProductController --> AccessoryService
+InventoryController --> InventoryService
+InventoryService --> AccessoryCatalog
+InventoryService --> UniqueInventory
+InventoryService --> StockImportRepository
+StockImportRepository --> StockImport
+SaleController --> SaleService
+SaleService --> Cart
+SaleService --> OrderManagement
+SaleService --> LegacySaleOrderRepository
+SaleService --> PaymentMethodType
+LegacySaleOrderRepository --> SaleOrder
+SaleOrder --> SaleOrderLine
+PaymentMethodType --> SimulatedBankTransfer
+OrderManagement ..> OrderCompleted : phát sự kiện
+OrderCompleted --> LowStockListener
+LowStockListener --> UniqueInventory : đọc tồn sau commit
+@enduml

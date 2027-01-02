@@ -3,7 +3,6 @@ package phukienxemay.sale;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import javax.money.MonetaryAmount;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,9 +15,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.salespointframework.order.Cart;
+import org.salespointframework.order.Order;
+import org.salespointframework.order.Order.OrderIdentifier;
+import org.salespointframework.order.OrderManagement;
 import org.salespointframework.inventory.UniqueInventory;
 import org.salespointframework.inventory.UniqueInventoryItem;
 import org.salespointframework.quantity.Quantity;
+import org.javamoney.moneta.Money;
 
 import phukienxemay.catalog.AccessoryCatalog;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +41,8 @@ class SaleControllerIntegrationTests {
 	@Autowired Cart cart;
 	@Autowired UniqueInventory<UniqueInventoryItem> inventory;
 	@Autowired AccessoryCatalog accessories;
-	@Autowired SaleOrderRepository saleOrders;
+	@Autowired OrderManagement<Order> orders;
+	@Autowired LegacySaleOrderRepository saleOrders;
 
 	@Test
 	@WithMockUser(username = "sales", roles = "SALES_STAFF")
@@ -147,12 +151,45 @@ class SaleControllerIntegrationTests {
 		assertThat(saleOrders.count()).isEqualTo(ordersBeforeCheckout + 1);
 
 		var saleOrder = saleOrders.findAll().getFirst();
+		var salespointOrder = orders.get(OrderIdentifier.of(saleOrder.getSalespointOrderId())).orElseThrow();
+		assertThat(salespointOrder).isInstanceOf(SaleOrder.class);
 		assertThat(saleOrder.getSoldBy()).isEqualTo("sales");
 		assertThat(saleOrder.getLines()).hasSize(1);
 		assertThat(saleOrder.getLines().getFirst().getProductCode()).isEqualTo("HELMET-001");
 		assertThat(saleOrder.getLines().getFirst().getUnitPrice()).isEqualByComparingTo("250000");
 		assertThat(saleOrder.getPaymentMethod()).isEqualTo(PaymentMethodType.CASH);
 		assertThat(saleOrder.getLines().getFirst().getWarrantyMonths()).isEqualTo(12);
+		var salespointLine = salespointOrder.getOrderLines().stream().findFirst().orElseThrow();
+		assertThat(salespointLine.getProductName()).isEqualTo(accessory.getName());
+		assertThat(salespointLine.getPrice().getNumber().numberValue(BigDecimal.class)).isEqualByComparingTo("500000");
+
+		accessory.setPrice(Money.of(999999, "VND"));
+		accessory.setWarrantyMonths(0);
+		assertThat(salespointLine.getPrice().getNumber().numberValue(BigDecimal.class)).isEqualByComparingTo("500000");
+		assertThat(saleOrder.getLines().getFirst().getUnitPrice()).isEqualByComparingTo("250000");
+		assertThat(saleOrder.getLines().getFirst().getWarrantyMonths()).isEqualTo(12);
+	}
+
+	@Test
+	@WithMockUser(username = "sales", roles = "SALES_STAFF")
+	void checkoutBankTransferRecordsSelectedMethodAndCompletesSale() throws Exception {
+		var session = new MockHttpSession();
+		mvc.perform(get("/cart").session(session)).andExpect(status().isOk());
+		mvc.perform(post("/cart/items").session(session).with(csrf())
+				.param("accessoryCode", "HELMET-001")
+				.param("quantity", "1"))
+				.andExpect(status().is3xxRedirection());
+
+		mvc.perform(post("/cart/checkout").session(session).with(csrf())
+				.param("paymentMethod", "BANK_TRANSFER"))
+				.andExpect(status().isOk())
+				.andExpect(model().attribute("cartSuccess",
+						org.hamcrest.Matchers.containsString("Chuyển khoản")));
+
+		var saleOrder = saleOrders.findAll().getFirst();
+		assertThat(saleOrder.getPaymentMethod()).isEqualTo(PaymentMethodType.BANK_TRANSFER);
+		var salespointOrder = orders.get(OrderIdentifier.of(saleOrder.getSalespointOrderId())).orElseThrow();
+		assertThat(salespointOrder.getPaymentMethod()).isInstanceOf(SimulatedBankTransfer.class);
 	}
 
 	@Test
@@ -228,7 +265,7 @@ class SaleControllerIntegrationTests {
 				.andReturn();
 		var visibleOrders = (java.util.List<?>) list.getModelAndView().getModel().get("orders");
 		assertThat(visibleOrders).hasSize(1);
-		assertThat(((SaleOrder) visibleOrders.getFirst()).getId()).isEqualTo(ownOrder.getId());
+		assertThat(((LegacySaleOrder) visibleOrders.getFirst()).getId()).isEqualTo(ownOrder.getId());
 
 		mvc.perform(get("/sales/orders/{id}", ownOrder.getId()))
 				.andExpect(status().isOk())
@@ -237,54 +274,9 @@ class SaleControllerIntegrationTests {
 				.andExpect(status().isNotFound());
 	}
 
-	@Test
-	@WithMockUser(username = "manager", roles = "MANAGER")
-	void dateFilterIncludesBothDaysAndRejectsReversedRange() throws Exception {
-		createSaleOrder("sales", "DATE-START", LocalDate.of(2027, 1, 10).atStartOfDay());
-		createSaleOrder("sales", "DATE-END", LocalDate.of(2027, 1, 11).atTime(LocalTime.MAX));
-		createSaleOrder("sales", "DATE-BEFORE", LocalDate.of(2027, 1, 9).atTime(LocalTime.MAX));
-		createSaleOrder("sales", "DATE-AFTER", LocalDate.of(2027, 1, 12).atStartOfDay());
-
-		var filtered = mvc.perform(get("/sales/orders")
-				.param("fromDate", "2027-01-10")
-				.param("toDate", "2027-01-11"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("sales/orders"))
-				.andReturn();
-		var visibleOrders = (java.util.List<?>) filtered.getModelAndView().getModel().get("orders");
-		assertThat(visibleOrders).hasSize(2);
-		assertThat(visibleOrders).extracting(order -> ((SaleOrder) order).getSalespointOrderId())
-				.containsExactly("salespoint-DATE-END", "salespoint-DATE-START");
-
-		mvc.perform(get("/sales/orders").param("fromDate", "2027-01-12").param("toDate", "2027-01-11"))
-				.andExpect(status().isOk())
-				.andExpect(model().attribute("orderFilterError", "Ngày bắt đầu không được sau ngày kết thúc."))
-				.andExpect(model().attribute("orders", java.util.List.of()));
-	}
-
-	@Test
-	@WithMockUser(username = "sales", roles = "SALES_STAFF")
-	void dateFilterDoesNotExposeOtherSellersOrders() throws Exception {
-		createSaleOrder("sales", "OWN-DATE-MATCH", LocalDate.of(2027, 1, 10).atTime(12, 0));
-		createSaleOrder("sales", "OWN-DATE-OUT", LocalDate.of(2027, 1, 12).atTime(12, 0));
-		createSaleOrder("another-sales", "OTHER-DATE-MATCH", LocalDate.of(2027, 1, 10).atTime(12, 0));
-
-		var filtered = mvc.perform(get("/sales/orders")
-				.param("fromDate", "2027-01-10")
-				.param("toDate", "2027-01-10"))
-				.andExpect(status().isOk())
-				.andReturn();
-		var visibleOrders = (java.util.List<?>) filtered.getModelAndView().getModel().get("orders");
-		assertThat(visibleOrders).hasSize(1);
-		assertThat(((SaleOrder) visibleOrders.getFirst()).getSalespointOrderId()).isEqualTo("salespoint-OWN-DATE-MATCH");
-	}
-
-	private SaleOrder createSaleOrder(String seller, String productCode) {
-		return createSaleOrder(seller, productCode, LocalDateTime.of(2027, 1, 2, 10, 30));
-	}
-
-	private SaleOrder createSaleOrder(String seller, String productCode, LocalDateTime soldAt) {
-		var order = new SaleOrder("salespoint-" + productCode, seller,
+	private LegacySaleOrder createSaleOrder(String seller, String productCode) {
+		var soldAt = LocalDateTime.of(2027, 1, 2, 10, 30);
+		var order = new LegacySaleOrder("salespoint-" + productCode, seller,
 				soldAt, new BigDecimal("250000.00"), PaymentMethodType.CASH);
 		order.addLine(new SaleOrderLine(order, "product-" + productCode, productCode, "Phụ kiện kiểm thử",
 				new BigDecimal("250000.00"), 1, 12, LocalDate.of(2027, 1, 2)));

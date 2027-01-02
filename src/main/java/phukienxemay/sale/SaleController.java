@@ -1,6 +1,5 @@
 package phukienxemay.sale;
 
-import java.time.LocalDate;
 import java.security.Principal;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -69,7 +68,7 @@ class SaleController {
 				throw new SaleCartException("Hình thức thanh toán không hợp lệ.");
 			}
 			var saleOrder = sales.checkout(principal.getName(), method);
-			return showCart(model, null, "Xác nhận thanh toán " + saleOrder.getPaymentMethod().getDisplayName()
+			return showCart(model, null, "Xác nhận thanh toán " + method.getDisplayName()
 					+ " thành công. Mã đơn: " + saleOrder.getId());
 		} catch (SaleCartException ex) {
 			return showCart(model, ex.getMessage(), null);
@@ -77,23 +76,10 @@ class SaleController {
 	}
 
 	@GetMapping("/sales/orders")
-	String orders(Principal principal, Authentication authentication,
-			@RequestParam(required = false) LocalDate fromDate,
-			@RequestParam(required = false) LocalDate toDate, Model model) {
+	String orders(Principal principal, Authentication authentication, Model model) {
 		boolean manager = hasManagerRole(authentication);
-		String error = null;
-		try {
-			sales.validateDateRange(fromDate, toDate);
-		} catch (SaleCartException ex) {
-			error = ex.getMessage();
-		}
-		model.addAttribute("orders", error == null
-				? sales.findOrdersVisibleTo(principal.getName(), manager, fromDate, toDate)
-				: java.util.List.of());
+		model.addAttribute("orders", sales.findOrdersVisibleTo(principal.getName(), manager));
 		model.addAttribute("managerView", manager);
-		model.addAttribute("fromDate", fromDate);
-		model.addAttribute("toDate", toDate);
-		model.addAttribute("orderFilterError", error);
 		return "sales/orders";
 	}
 
@@ -124,7 +110,7 @@ class SaleController {
 		model.addAttribute("cartTotal", sales.getTotal());
 		model.addAttribute("cartError", error);
 		model.addAttribute("cartSuccess", success);
-		model.addAttribute("paymentMethods", PaymentMethodType.values());
+		model.addAttribute("paymentMethods", java.util.List.of(PaymentMethodType.values()));
 		return "cart";
 	}
 }

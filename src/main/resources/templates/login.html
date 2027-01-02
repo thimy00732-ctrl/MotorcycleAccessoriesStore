@@ -1,25 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{layout :: layout(~{:: #content})}">
-    <head>
-    </head>
-    <body>
-        <section id="content">
-            <form class="ui form" role="form" th:action="@{/login}" method="post">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1b252a">
+    <title>Đăng nhập · Quản lý cửa hàng phụ kiện xe máy</title>
+    <link rel="stylesheet" th:href="@{/resources/css/auth.css}">
+    <script th:src="@{/resources/js/auth.js}" defer></script>
+</head>
+<body>
+<main class="login-shell">
+    <section class="login-banner" aria-label="Cửa hàng phụ kiện xe máy">
+        <img class="login-banner-image" th:src="@{/images/pexels-labskiii-14090886.jpg}" alt="" fetchpriority="high">
+        <div class="login-banner-overlay" aria-hidden="true"></div>
+        <div class="login-banner-copy">
+            <span class="login-brand-mark" aria-hidden="true">PX</span>
+            <h1>Quản lý cửa hàng<br>phụ kiện xe máy</h1>
+        </div>
+    </section>
 
-                <div class="field">
-                    <label th:text="#{login.username}" for="username">Username</label>
-                    <input type="text" id="username" name="username" autofocus="autofocus"/> <br/>
+    <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-form-wrap">
+            <div class="login-kicker">KHU VỰC NỘI BỘ</div>
+            <h2 id="login-title">Đăng nhập</h2>
+            <p class="login-subtitle">Dành cho Quản lý và Nhân viên bán hàng.</p>
+
+            <div class="login-alert" role="alert" th:if="${param.error}">Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại.</div>
+            <div class="login-alert login-success" role="status" th:if="${param.logout}">Bạn đã đăng xuất thành công.</div>
+
+            <form th:action="@{/login}" method="post" autocomplete="on">
+                <div class="login-field">
+                    <label for="username">Tên đăng nhập</label>
+                    <input type="text" id="username" name="username" autocomplete="username" autofocus required>
                 </div>
-
-                <div class="field">
-                    <label th:text="#{login.password}" for="password">Password</label>
-                    <input type="password" id="password" name="password"/> <br/>
+                <div class="login-field">
+                    <label for="password">Mật khẩu</label>
+                    <div class="login-password-wrap">
+                        <input type="password" id="password" name="password" autocomplete="current-password" required>
+                        <button class="password-toggle" type="button" data-password-toggle aria-controls="password"
+                                aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
+                    </div>
                 </div>
-
-                <button type="submit" th:text="#{login.login}" class="ui button">Log in</button>
+                <button class="login-submit" type="submit">Đăng nhập</button>
             </form>
-        </section>
-    </body>
+            <p class="login-private-note">Tài khoản do Quản lý cấp. Không hỗ trợ đăng ký tài khoản công khai.</p>
+        </div>
+    </section>
+</main>
+</body>
 </html>

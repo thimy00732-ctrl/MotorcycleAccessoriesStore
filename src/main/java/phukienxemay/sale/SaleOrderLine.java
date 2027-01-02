@@ -25,7 +25,7 @@ public class SaleOrderLine {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "sale_order_id", nullable = false)
-	private SaleOrder saleOrder;
+	private LegacySaleOrder saleOrder;
 
 	@Column(name = "product_id", nullable = false, length = 64)
 	private String productId;
@@ -53,7 +53,7 @@ public class SaleOrderLine {
 
 	protected SaleOrderLine() {}
 
-	SaleOrderLine(SaleOrder saleOrder, String productId, String productCode, String productName,
+	SaleOrderLine(LegacySaleOrder saleOrder, String productId, String productCode, String productName,
 			BigDecimal unitPrice, int quantity, int warrantyMonths, LocalDate startDate) {
 
 		Assert.notNull(saleOrder, "Sale order must not be null");

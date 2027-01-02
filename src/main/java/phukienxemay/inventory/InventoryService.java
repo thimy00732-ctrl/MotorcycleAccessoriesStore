@@ -1,5 +1,6 @@
 package phukienxemay.inventory;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -36,6 +37,46 @@ public class InventoryService {
 	@Transactional(readOnly = true)
 	public Streamable<UniqueInventoryItem> findStock() {
 		return inventory.findAll();
+	}
+
+	@Transactional(readOnly = true)
+	public List<UniqueInventoryItem> findLowStock() {
+		return inventory.findAll().filter(item -> item.getProduct() instanceof Accessory accessory
+				&& item.getQuantity().getAmount()
+						.compareTo(BigDecimal.valueOf(accessory.getStockWarningThreshold())) <= 0)
+				.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public Accessory findAccessoryByCode(String code) {
+		Assert.hasText(code, "Accessory code must not be blank");
+		return accessories.findByCodeIgnoreCase(code.trim())
+				.orElseThrow(() -> new UnknownAccessoryCodeException(code));
+	}
+
+	@Transactional(readOnly = true)
+	public int findStockQuantity(Accessory accessory) {
+		return inventory.findByProduct(accessory)
+				.map(item -> item.getQuantity().getAmount().intValueExact())
+				.orElse(0);
+	}
+
+	public void adjustStock(String accessoryCode, int newQuantity) {
+
+		Assert.isTrue(newQuantity >= 0, "Stock quantity must not be negative");
+		var accessory = findAccessoryByCode(accessoryCode);
+		var item = inventory.findByProduct(accessory)
+				.orElseGet(() -> new UniqueInventoryItem(accessory, Quantity.of(0)));
+		var targetQuantity = Quantity.of(newQuantity);
+		var currentQuantity = item.getQuantity();
+
+		if (targetQuantity.isGreaterThan(currentQuantity)) {
+			item.increaseQuantity(targetQuantity.subtract(currentQuantity));
+		} else if (currentQuantity.isGreaterThan(targetQuantity)) {
+			item.decreaseQuantity(currentQuantity.subtract(targetQuantity));
+		}
+
+		inventory.save(item);
 	}
 
 	@Transactional(readOnly = true)

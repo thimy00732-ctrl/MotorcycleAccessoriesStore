@@ -53,7 +53,6 @@ public class Phukienxemay {
 		@Override
 		public void addViewControllers(ViewControllerRegistry registry) {
 			registry.addViewController(LOGIN_ROUTE).setViewName("login");
-			registry.addViewController("/").setViewName("index");
 		}
 	}
 
@@ -68,7 +67,7 @@ public class Phukienxemay {
 			return http
 					.headers(headers -> headers.frameOptions(FrameOptionsConfig::sameOrigin))
 					.authorizeHttpRequests(requests -> requests
-							.requestMatchers(LOGIN_ROUTE, "/", "/webjars/**", "/resources/**", "/error").permitAll()
+							.requestMatchers(LOGIN_ROUTE, "/", "/webjars/**", "/resources/**", "/images/**", "/error").permitAll()
 							.anyRequest().authenticated())
 					.formLogin(login -> login.loginPage(LOGIN_ROUTE).loginProcessingUrl(LOGIN_ROUTE)
 							.defaultSuccessUrl("/", true))

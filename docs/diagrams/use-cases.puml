@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+
+actor "Quản lý" as Manager
+actor "Nhân viên bán hàng" as SalesStaff
+
+rectangle "Ứng dụng quản lý cửa hàng phụ kiện xe máy" {
+  usecase "Đăng nhập / đăng xuất" as UC01
+  usecase "Quản lý phụ kiện\n(thêm, sửa, ngừng kinh doanh)" as UC02
+  usecase "Tìm phụ kiện\ntheo mã hoặc tên" as FR05
+  usecase "EX-04\nLọc theo loại xe tương thích" as EX04
+  usecase "Xem tồn kho" as FR03
+  usecase "Điều chỉnh tồn kho" as AdjustStock
+  usecase "FR-06\nNhập hàng và xem lịch sử" as FR06
+  usecase "Bán hàng và thanh toán mô phỏng" as FR04
+  usecase "Lịch sử đơn theo vai trò" as FR12
+  usecase "EX-03\nCảnh báo tồn thấp" as EX03
+}
+
+Manager -- UC01
+SalesStaff -- UC01
+Manager -- UC02
+Manager -- FR05
+SalesStaff -- FR05
+Manager -- EX04
+SalesStaff -- EX04
+Manager -- FR03
+SalesStaff -- FR03
+Manager -- AdjustStock
+Manager -- FR06
+SalesStaff -- FR04
+Manager -- FR12
+SalesStaff -- FR12
+FR04 ..> EX03 : OrderCompleted sau khi Salespoint trừ tồn
+note right of EX03
+  LowStockListener ghi cảnh báo khi tồn còn lại
+  không vượt ngưỡng của phụ kiện.
+end note
+
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+actor "Quản lý" as Manager
+boundary "InventoryController" as Controller
+control "InventoryService" as Service
+entity "AccessoryCatalog" as Catalog
+entity "UniqueInventory" as Inventory
+entity "StockImportRepository" as Imports
+
+Manager -> Controller : Gửi phiếu nhập
+Controller -> Service : importStock(lines, username)
+activate Service
+Service -> Catalog : Kiểm tra phụ kiện
+Service -> Inventory : Cộng tồn bằng UniqueInventoryItem
+Service -> Imports : Lưu các dòng phiếu / snapshot tồn sau nhập
+Service --> Controller : Hoàn tất transaction
+Deactivate Service
+Controller --> Manager : Hiển thị kết quả
+
+note over Service, Imports
+FR-06 bắt buộc: phiếu có ít nhất một dòng,
+phụ kiện phải tồn tại, số lượng là số nguyên dương.
+Cộng tồn và lưu phiếu cùng transaction.
+end note
+@enduml

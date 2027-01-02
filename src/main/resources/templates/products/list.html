@@ -60,9 +60,10 @@
                     <td sec:authorize="hasRole('MANAGER')">
                         <a class="ui small button" th:href="@{/products/{code}/edit(code=${accessory.code})}"
                            th:text="#{products.edit}">Sửa</a>
-                        <form th:if="${accessory.active}" method="post"
+                        <form method="post"
                               th:action="@{/products/{code}/stop-selling(code=${accessory.code})}" style="display:inline">
-                            <button class="ui small negative button" type="submit" th:text="#{products.stopSelling}">Ngừng bán</button>
+                            <button class="ui small negative button" type="submit" th:disabled="${!accessory.active}"
+                                    th:text="#{products.stopSelling}">Ngừng bán</button>
                         </form>
                     </td>
                 </tr>

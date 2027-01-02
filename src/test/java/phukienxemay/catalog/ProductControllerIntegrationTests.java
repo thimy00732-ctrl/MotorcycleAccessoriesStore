@@ -84,6 +84,16 @@ class ProductControllerIntegrationTests extends AbstractIntegrationTests {
 		mvc.perform(post("/products/{code}/stop-selling", created.getCode()).with(csrf()))
 				.andExpect(status().is3xxRedirection());
 		assertThat(catalog.findByCodeIgnoreCase(created.getCode()).orElseThrow().isActive()).isFalse();
+
+		var productList = mvc.perform(get("/products"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		var stopSellingForm = productList.indexOf("action=\"/products/NEW-HELMET/stop-selling\"");
+		assertThat(stopSellingForm).isGreaterThanOrEqualTo(0);
+		var stopSellingFormEnd = productList.indexOf("</form>", stopSellingForm);
+		assertThat(stopSellingFormEnd).isGreaterThan(stopSellingForm);
+		assertThat(productList.substring(stopSellingForm, stopSellingFormEnd))
+				.contains("disabled=\"disabled\"", "Ngừng bán");
 	}
 
 	@Test

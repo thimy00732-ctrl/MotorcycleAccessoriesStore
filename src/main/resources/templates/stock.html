@@ -6,6 +6,15 @@
     <body>
         <section id="content">
             <h2 th:text="#{stock.title}">Tồn kho</h2>
+            <div class="ui warning message" th:if="${!#lists.isEmpty(lowStock)}">
+                <div class="header" th:text="#{stock.low.title}">Cảnh báo sắp hết hàng</div>
+                <ul class="list">
+                    <li th:each="item : ${lowStock}"
+                        th:text="${item.product.code + ' - ' + item.product.name + ': tồn ' + item.quantity.amount + ', ngưỡng ' + item.product.stockWarningThreshold}">
+                        HELMET-001 - Mũ bảo hiểm: tồn 1, ngưỡng 2
+                    </li>
+                </ul>
+            </div>
             <table class="ui celled table">
                 <thead>
                 <tr>
@@ -13,6 +22,7 @@
                     <th th:text="#{stock.product}">Sản phẩm</th>
                     <th th:text="#{stock.quantity}">Số lượng</th>
                     <th th:text="#{stock.threshold}">Ngưỡng cảnh báo</th>
+                    <th sec:authorize="hasRole('MANAGER')" th:text="#{products.actions}">Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -21,45 +31,56 @@
                     <td th:text="${item.product.name}">Tên sản phẩm</td>
                     <td th:text="${{item.quantity}}">0</td>
                     <td th:text="${item.product.stockWarningThreshold}">5</td>
+                    <td sec:authorize="hasRole('MANAGER')">
+                        <a class="ui button" th:href="@{/stock/{code}/adjust(code=${item.product.code})}"
+                           th:text="#{stock.adjust.button}">Điều chỉnh</a>
+                    </td>
                 </tr>
                 </tbody>
             </table>
 
-            <section sec:authorize="hasRole('MANAGER')">
-                <h3 th:text="#{stock.import}">Nhập hàng</h3>
-                <form class="ui form" method="post" th:action="@{/stock/import}" th:object="${stockImportForm}">
+            <section class="stock-import-panel" sec:authorize="hasRole('MANAGER')">
+                <div class="stock-import-heading">
+                    <h3 th:text="#{stock.import}">Nhập hàng</h3>
+                    <p>Thêm phụ kiện và số lượng vào phiếu nhập kho.</p>
+                </div>
+                <form id="stock-import-form" class="ui form stock-import-form" method="post"
+                      th:action="@{/stock/import}" th:object="${stockImportForm}">
                     <div class="ui negative message" th:if="${#fields.hasErrors('*')}">
                         <p th:text="#{stock.validationSummary}">Vui lòng kiểm tra thông tin nhập hàng.</p>
                     </div>
-                    <div id="import-lines">
-                        <div class="fields import-line" th:each="line, lineStat : *{lines}">
-                            <div class="eight wide field">
+                    <div id="import-lines" class="import-lines">
+                        <div class="import-line" th:each="line, lineStat : *{lines}">
+                            <div class="import-field import-accessory-field">
                                 <label th:text="#{stock.accessory}">Phụ kiện</label>
                                 <select th:field="*{lines[__${lineStat.index}__].accessoryCode}" required>
                                     <option value="" th:text="#{stock.selectAccessory}">Chọn phụ kiện</option>
                                     <option th:each="accessory : ${accessories}" th:value="${accessory.code}"
                                             th:text="${accessory.code + ' - ' + accessory.name}">HELMET-001 - Mũ bảo hiểm</option>
                                 </select>
-                                <div th:if="${#fields.hasErrors('lines[' + lineStat.index + '].accessoryCode')}"
+                                <div class="import-field-error" th:if="${#fields.hasErrors('lines[' + lineStat.index + '].accessoryCode')}"
                                      th:errors="*{lines[__${lineStat.index}__].accessoryCode}"></div>
                             </div>
-                            <div class="four wide field">
+                            <div class="import-field import-quantity-field">
                                 <label th:text="#{stock.quantityImport}">Số lượng nhập</label>
                                 <input type="number" min="1" step="1"
                                        th:field="*{lines[__${lineStat.index}__].quantity}" required/>
-                                <div th:if="${#fields.hasErrors('lines[' + lineStat.index + '].quantity')}"
+                                <div class="import-field-error" th:if="${#fields.hasErrors('lines[' + lineStat.index + '].quantity')}"
                                      th:errors="*{lines[__${lineStat.index}__].quantity}"></div>
                             </div>
-                            <div class="four wide field">
-                                <label>&nbsp;</label>
+                            <div class="import-remove-field">
+                                <span class="import-remove-spacer" aria-hidden="true"></span>
                                 <button class="ui button remove-import-line" type="button">Xóa dòng</button>
                             </div>
                         </div>
                     </div>
-                    <button id="add-import-line" class="ui button" type="button">Thêm sản phẩm</button>
-                    <button class="ui primary button" type="submit" th:text="#{stock.importButton}">Ghi nhận nhập kho</button>
+                    <div class="stock-import-actions">
+                        <button id="add-import-line" class="ui button" type="button">Thêm sản phẩm</button>
+                        <button class="ui primary button" type="submit" th:text="#{stock.importButton}">Ghi nhận nhập kho</button>
+                        <a class="ui button import-history-button" th:href="@{/stock/imports}"
+                           th:text="#{stock.importHistory}">Lịch sử phiếu nhập</a>
+                    </div>
                 </form>
-                <a class="ui button" th:href="@{/stock/imports}" th:text="#{stock.importHistory}">Lịch sử phiếu nhập</a>
             </section>
             <script>
                 const importLines = document.getElementById('import-lines');

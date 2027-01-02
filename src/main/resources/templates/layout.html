@@ -1,29 +1,57 @@
 <!DOCTYPE html>
-
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:fragment="layout(content)">
-    <head>
-        <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+      th:fragment="layout(content, title)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172126">
+    <title th:text="${#strings.isEmpty(title) ? 'Quản lý cửa hàng' : title}">Quản lý cửa hàng</title>
+    <script th:src="@{/webjars/jquery/jquery.min.js}" defer></script>
+    <script th:src="@{/webjars/Semantic-UI/semantic.min.js}" defer></script>
+    <link th:href="@{/webjars/Semantic-UI/semantic.min.css}" rel="stylesheet" type="text/css">
+    <link th:href="@{/resources/css/style.css}" rel="stylesheet">
+    <script th:src="@{/resources/js/management-layout.js}" defer></script>
+</head>
+<body>
+<div class="app-shell" data-management-shell>
+    <aside class="sidebar" id="management-sidebar">
+        <a class="sidebar-brand" th:href="@{/}" aria-label="Trang chính cửa hàng">
+            <span class="sidebar-brand-mark" aria-hidden="true">PX</span>
+            <span class="sidebar-brand-name">Phụ kiện<br>xe máy</span>
+        </a>
+        <div class="sidebar-caption">HỆ THỐNG NỘI BỘ</div>
+        <nav th:replace="~{navigation :: navigation}"></nav>
+        <div class="sidebar-footer">Quản lý cửa hàng<br><span>Phukienxemay</span></div>
+    </aside>
 
-        <script th:src="@{/webjars/jquery/jquery.min.js}"
-                src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
-        <script th:src="@{/webjars/Semantic-UI/semantic.min.js}"
-                src="http://cdn.jsdelivr.net/semantic-ui/2.2.10/semantic.min.js"></script>
-        <link th:href="@{/webjars/Semantic-UI/semantic.min.css}" rel="stylesheet"
-              href="http://cdn.jsdelivr.net/semantic-ui/2.2.10/semantic.min.css" type="text/css"/>
-        <link th:href="@{/resources/css/style.css}" rel="stylesheet"
-              href="../static/resources/css/style.css" type="text/css"/>
-
-        <title th:text="${#strings.isEmpty(title)} ? #{home.title} : ${title}">Phukienxemay</title>
-    </head>
-    <body>
-        <div class="ui container">
-            <header>
-                <h1 th:text="${#strings.isEmpty(title)} ? #{home.title} : ${title}">Phukienxemay</h1>
-            </header>
-            <nav th:insert="~{navigation :: navigation}"></nav>
-            <section th:insert="${content}"></section>
-        </div>
-    </body>
+    <div class="main-area">
+        <header class="topbar">
+            <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="management-sidebar"
+                    aria-expanded="true" aria-label="Thu gọn hoặc mở rộng menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="page-heading">
+                <div class="breadcrumb"><a th:href="@{/}">Trang chính</a><span aria-hidden="true">/</span><span th:text="${#strings.isEmpty(title) ? 'Quản lý cửa hàng' : title}">Quản lý cửa hàng</span></div>
+                <h1 th:text="${#strings.isEmpty(title) ? 'Quản lý cửa hàng' : title}">Quản lý cửa hàng</h1>
+            </div>
+            <div class="topbar-account" sec:authorize="isAuthenticated()">
+                <span class="account-avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</span>
+                <div class="account-details">
+                    <span class="account-name" th:text="${#authentication.name}">user</span>
+                    <span class="account-role" sec:authorize="hasRole('MANAGER')">Quản lý</span>
+                    <span class="account-role" sec:authorize="hasRole('SALES_STAFF')">Nhân viên bán hàng</span>
+                </div>
+                <form class="logout-form" th:action="@{/logout}" method="post">
+                    <button class="logout-button" type="submit" aria-label="Đăng xuất">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+                        <span>Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+        <main class="page-content" th:insert="${content}"></main>
+    </div>
+</div>
+</body>
 </html>

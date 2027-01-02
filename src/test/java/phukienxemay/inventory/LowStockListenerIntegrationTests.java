@@ -1,6 +1,9 @@
 package phukienxemay.inventory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 
@@ -18,6 +21,9 @@ import org.salespointframework.useraccount.UserAccountManagement;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,6 +33,7 @@ import phukienxemay.catalog.AccessoryService;
 import phukienxemay.catalog.AccessoryType;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 class LowStockListenerIntegrationTests {
 
 	@Autowired AccessoryService accessories;
@@ -35,6 +42,7 @@ class LowStockListenerIntegrationTests {
 	@Autowired UserAccountManagement userAccounts;
 	@Autowired ApplicationEventPublisher events;
 	@Autowired PlatformTransactionManager transactionManager;
+	@Autowired MockMvc mvc;
 
 	@Test
 	void logsLowStockAfterSalespointConsumesCompletedOrderInventory() {
@@ -72,5 +80,27 @@ class LowStockListenerIntegrationTests {
 			logger.detachAppender(appender);
 			appender.stop();
 		}
+	}
+
+	@Test
+	@WithMockUser(username = "sales", roles = "SALES_STAFF")
+	void stockOverviewDisplaysLowStockWarningForStaff() throws Exception {
+		var form = new AccessoryForm();
+		form.setCode("LOW-STOCK-VISIBLE-TEST");
+		form.setName("Phụ kiện cảnh báo hiển thị");
+		form.setBrand("Thử nghiệm");
+		form.setAccessoryType(AccessoryType.OTHER);
+		form.setPrice(new BigDecimal("100000"));
+		form.setWarrantyMonths(0);
+		form.setShared(true);
+		form.setStockWarningThreshold(2);
+		var accessory = accessories.create(form);
+		inventoryService.importStock(accessory.getCode(), 3, "manager");
+		inventoryService.adjustStock(accessory.getCode(), 2);
+
+		mvc.perform(get("/stock"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Cảnh báo sắp hết hàng")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("LOW-STOCK-VISIBLE-TEST")));
 	}
 }
